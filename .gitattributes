@@ -7,3 +7,5 @@
 *.vstx binary
 /.gitattributes export-ignore
 /.gitignore export-ignore
+/.github export-ignore
+/CONTRIBUTING.md export-ignore
