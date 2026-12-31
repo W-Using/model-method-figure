@@ -1,0 +1,10 @@
+{
+  "primary": "#9AD3BD",
+  "accent": "#FFBEA1",
+  "ink": "#172D39",
+  "auxiliary": "#6D459B",
+  "font": "Arial",
+  "bodyPt": 15,
+  "linePt": 1.25,
+  "flat": true
+}

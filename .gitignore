@@ -1,0 +1,19 @@
+# 用途：只纳入技能资源和发布说明，用户在根目录生成的图稿不进入版本库。
+/*
+!/.gitattributes
+!/.gitignore
+!/SKILL.md
+!/README.md
+!/CHANGELOG.md
+!/LICENSE
+!/assets/
+!/examples/
+!/references/
+!/scripts/
+!/templates/
+~$*
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+.env*

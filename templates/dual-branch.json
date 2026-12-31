@@ -1,0 +1,47 @@
+{
+  "pages": [
+    {
+      "name":"DualBranch", "width":864, "height":320,
+      "nodes":[
+        {"id":"dbInputLabel", "master":"Label", "x":70, "y":117, "width":110, "text":"Input signal *x*"},
+        {"id":"dbSignal", "master":"Signal", "x":70, "y":160, "width":110, "height":46},
+        {"id":"dbLocalLabel", "master":"Label", "x":218, "y":27, "width":110, "text":"Local CNN"},
+        {"id":"dbConv", "master":"Encoder", "x":218, "y":88, "width":106, "height":80, "text":"Conv1D\nReLU"},
+        {"id":"dbMapsLabel", "master":"Label", "x":379, "y":27, "width":130, "text":"Feature maps"},
+        {"id":"dbMaps", "master":"Maps", "x":379, "y":88, "width":114, "height":76},
+        {"id":"dbTemporalMax", "master":"Fusion", "x":533, "y":88, "width":94, "height":74, "text":"Max over\ntime"},
+        {"id":"dbLocalVector", "master":"Feature", "x":644, "y":88, "width":88},
+        {"id":"dbLocalVectorLabel", "master":"Label", "x":644, "y":27, "width":142, "text":"Local features *z*_{L}"},
+        {"id":"dbTokens", "master":"Tokens", "x":218, "y":215, "width":106, "height":50},
+        {"id":"dbTokenLabel", "master":"Label", "x":218, "y":293, "width":116, "text":"Patch tokens"},
+        {"id":"dbTransformer", "master":"Transformer", "x":379, "y":232},
+        {"id":"dbGlobalLabel", "master":"Label", "x":379, "y":293, "width":172, "text":"Global Transformer"},
+        {"id":"dbTokenMean", "master":"Fusion", "x":533, "y":232, "width":94, "height":74, "text":"Mean over\ntokens"},
+        {"id":"dbGlobalVector", "master":"Feature", "x":644, "y":232, "width":88},
+        {"id":"dbGlobalVectorLabel", "master":"Label", "x":644, "y":293, "width":142, "text":"Global features *z*_{G}"},
+        {"id":"dbConcatLabel", "master":"Label", "x":560, "y":160, "width":112, "height":46, "text":"Concatenate\n*z* = [*z*_{L}; *z*_{G}]"},
+        {"id":"dbConcat", "master":"Concat", "x":644, "y":160},
+        {"id":"dbHeadLabel", "master":"Label", "x":794, "y":27, "width":110, "text":"Shared head"},
+        {"id":"dbHead", "master":"LinearHead", "x":794, "y":88, "width":106, "height":58, "text":"Linear\n*w*^{T}*z* + *b*"},
+        {"id":"dbSigmoid", "master":"Sigmoid", "x":794, "y":160},
+        {"id":"dbProbability", "master":"Probability", "x":794, "y":232, "level":0.66},
+        {"id":"dbProbabilityLabel", "master":"Label", "x":794, "y":293, "width":110, "text":"Probability *p*"}
+      ],
+      "edges":[
+        {"from":"dbSignal:R:0.25", "to":"dbConv:L", "viaX":144},
+        {"from":"dbSignal:R:0.75", "to":"dbTokens:L:0.84", "viaX":144},
+        {"from":"dbConv:R", "to":"dbMaps:L"},
+        {"from":"dbMaps:R", "to":"dbTemporalMax:L"},
+        {"from":"dbTemporalMax:R", "to":"dbLocalVector:L"},
+        {"from":"dbTokens:R:0.84", "to":"dbTransformer:L"},
+        {"from":"dbTransformer:R", "to":"dbTokenMean:L"},
+        {"from":"dbTokenMean:R", "to":"dbGlobalVector:L"},
+        {"from":"dbLocalVector:B", "to":"dbConcat:T"},
+        {"from":"dbGlobalVector:T", "to":"dbConcat:B"},
+        {"from":"dbConcat:R", "to":"dbHead:L", "viaX":714},
+        {"from":"dbHead:B", "to":"dbSigmoid:T"},
+        {"from":"dbSigmoid:B", "to":"dbProbability:T"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "primary":"#C3E8F6", "accent":"#FFE3C0", "ink":"#000000", "font":"Arial",
+  "bodyPt":16, "linePt":1.85, "flat":true, "turnPt":10, "arrowSize":1,
+  "roles":{
+    "Stage":{"fill":"#F2F2F3","stroke":"#000000","linePt":2.15,"radiusPt":13},
+    "Entry":{"fill":"#FDE1E1","stroke":"#000000","linePt":2.15,"radiusPt":3},
+    "Point":{"fill":"#C3E8F6","stroke":"#000000","linePt":2.15,"radiusPt":3},
+    "Spatial":{"fill":"#FFE3C0","stroke":"#000000","linePt":2.15,"radiusPt":3},
+    "Norm":{"fill":"#F4F3C2","stroke":"#000000","linePt":2.15,"radiusPt":3},
+    "Reduce":{"fill":"#CDE8D1","stroke":"#000000","linePt":2.15,"radiusPt":3},
+    "Mix":{"fill":"#DCE0F0","stroke":"#000000","linePt":2.15,"radiusPt":3}
+  }
+}

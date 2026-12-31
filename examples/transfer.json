@@ -1,0 +1,47 @@
+{
+  "pages": [
+    {
+      "name": "Distillation", "width": 864, "height": 342,
+      "nodes": [
+        {"id":"sourceName", "master":"Label", "x":83, "y":112, "text":"Input patches"},
+        {"id":"inputGrid", "master":"PatchGrid", "x":83, "y":169, "width":132, "height":58},
+        {"id":"teacherState", "master":"Frozen", "x":237, "y":28, "width":108, "height":36},
+        {"id":"teacherModel", "master":"Encoder", "x":237, "y":98, "width":106, "height":81, "text":"Teacher"},
+        {"id":"teacherLogits", "master":"Feature", "x":348, "y":98, "width":74},
+        {"id":"tLabel", "master":"Label", "x":348, "y":60, "width":108, "text":"Logits *s*_{T}"},
+        {"id":"tProb", "master":"Softmax", "x":447, "y":98, "width":83, "text":"Softmax"},
+        {"id":"stop", "master":"StopGradient", "x":580, "y":98},
+        {"id":"softTargets", "master":"Feature", "x":706, "y":98, "width":72},
+        {"id":"tOutput", "master":"Label", "x":706, "y":60, "width":110, "text":"Soft targets *q*"},
+        {"id":"studentState", "master":"Trainable", "x":237, "y":304, "width":116, "height":36},
+        {"id":"studentModel", "master":"Fusion", "x":237, "y":236, "width":106, "height":81, "text":"Student"},
+        {"id":"studentLogits", "master":"Feature", "x":348, "y":236, "width":74},
+        {"id":"sLabel", "master":"Label", "x":348, "y":198, "width":108, "text":"Logits *s*_{S}"},
+        {"id":"sProb", "master":"Softmax", "x":447, "y":236, "width":83, "text":"Softmax"},
+        {"id":"prediction", "master":"Feature", "x":580, "y":236, "width":92},
+        {"id":"sOutput", "master":"Label", "x":580, "y":198, "width":120, "text":"Prediction *p*"},
+        {"id":"lossFrame", "master":"Frame", "x":751, "y":163, "width":195, "height":88},
+        {"id":"kdLoss", "master":"Loss", "x":798, "y":163, "width":84, "height":46, "text":"KL(*q* ‖ *p*)"},
+        {"id":"trainOnly", "master":"Label", "x":702, "y":163, "width":90, "height":46, "text":"Training\nonly"},
+        {"id":"class", "master":"LinearHead", "x":706, "y":302, "width":92, "text":"argmax"},
+        {"id":"result", "master":"Label", "x":813, "y":302, "width":80, "text":"Class *ŷ*"},
+        {"id":"inference", "master":"Label", "x":474, "y":302, "width":185, "text":"Student inference"}
+      ],
+      "edges":[
+        {"from":"inputGrid:R:0.20", "to":"teacherModel:L", "viaX":165},
+        {"from":"inputGrid:R:0.50", "to":"studentModel:L", "viaX":165},
+        {"from":"teacherModel:R", "to":"teacherLogits:L"},
+        {"from":"teacherLogits:R", "to":"tProb:L"},
+        {"from":"tProb:R", "to":"stop:L"},
+        {"from":"stop:R", "to":"softTargets:L"},
+        {"from":"softTargets:R", "to":"kdLoss:T", "style":"Auxiliary", "viaY":98},
+        {"from":"studentModel:R", "to":"studentLogits:L"},
+        {"from":"studentLogits:R", "to":"sProb:L"},
+        {"from":"sProb:R", "to":"prediction:L"},
+        {"from":"prediction:R", "to":"kdLoss:B", "style":"Auxiliary", "viaY":236},
+        {"from":"prediction:B", "to":"class:L", "viaY":302},
+        {"from":"class:R", "to":"result:L"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 用途：用合成信号演示英文模型总图如何区分推理主干与训练损失，并保留池化模块的外部接口。 -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1092 420" width="1092" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Window-based binary classification</title>
+  <desc id="desc">Three signal windows pass through a shared encoder. Masked pooling takes features H and mask m and returns z. A linear layer and sigmoid produce probability p. Only the training loss uses target y.</desc>
+  <defs>
+    <linearGradient id="blue" x2="1" y2="0.6"><stop stop-color="#dceefc"/><stop offset="1" stop-color="#91bcdf"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2="0.65"><stop stop-color="#fff5ce"/><stop offset="1" stop-color="#ffdc77"/></linearGradient>
+    <linearGradient id="cell" x2="1" y2="0"><stop stop-color="#b8def1"/><stop offset="1" stop-color="#f8da88"/></linearGradient>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#18191b"/></marker>
+    <marker id="train" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#226c79"/></marker>
+    <g id="vector" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
+      <path fill="#d9ecf6" d="M0 0 8-10H128L120 0Z"/>
+      <path fill="#74a7c9" d="M120 0 128-10V24L120 34Z"/>
+      <path d="M30 34V0L38-10M60 34V0L68-10M90 34V0L98-10" fill="none"/>
+      <path d="M0 0H120V34H0Z" fill="none"/>
+    </g>
+    <g id="window" stroke="#647d92" stroke-width="1.2" fill="#fbfdff"><rect width="155" height="60" rx="5"/><path d="M6 30H149" stroke="#c7d6e1" stroke-dasharray="3 3"/></g>
+    <style>
+      text{font:20px 'Times New Roman',Times,serif;fill:#111;text-anchor:middle}
+      .sym{font-style:italic}.strong{font-weight:bold}.note{font-size:18px}
+      .flow,.loss{fill:none;stroke:#18191b;stroke-width:1.6;marker-end:url(#arrow);stroke-linejoin:round}
+      .loss{stroke:#226c79;marker-end:url(#train)}.wave{fill:none;stroke:#215c99;stroke-width:1.85;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1092" height="420" fill="white"/>
+  <g id="windows">
+    <text x="103" y="31">Signal windows</text>
+    <use xlink:href="#window" x="25" y="57"/><use xlink:href="#window" x="25" y="147"/><use xlink:href="#window" x="25" y="237"/>
+    <path class="wave" d="M31 87Q40 82 46 87T58 87L63 91 67 64 72 105 77 86Q87 74 99 85T120 87L126 88 130 76 135 96 140 87Q149 79 159 85T174 87"/>
+    <path class="wave" d="M31 177Q39 164 52 177T72 177L78 179 82 157 87 193 92 174Q103 164 113 177T130 177L137 179 141 160 146 194 152 177Q163 166 174 177"/>
+    <path class="wave" d="M31 267L38 263 44 271 49 253 55 275 61 268 67 270 74 247 79 281 84 261 91 272 100 266 108 278 117 254 125 284 132 252 139 264 147 259 155 277 162 257 168 271 174 266"/>
+    <g><text class="sym" x="200" y="93">x₁</text><text class="sym" x="200" y="183">x₂</text><text class="sym" x="200" y="273">x₃</text></g>
+    <path class="flow" d="M218 87H255"/><path class="flow" d="M218 177H255"/><path class="flow" d="M218 267H255"/>
+  </g>
+  <g id="shared-encoder">
+    <g stroke="#fff" stroke-width="1.5" stroke-linejoin="round">
+      <path fill="#bfdff6" d="M258 56 271 44 414 92 401 104Z"/>
+      <path fill="#76a7ce" d="M401 104 414 92V238L401 250Z"/>
+      <path fill="url(#blue)" d="M258 56 401 104V250L258 298Z"/>
+    </g>
+    <text x="330" y="171">Shared</text><text x="330" y="195">encoder</text>
+    <path class="flow" d="M415 119H444V87H480"/><path class="flow" d="M415 177H480"/><path class="flow" d="M415 233H444V267H480"/>
+  </g>
+  <g id="features-H">
+    <text x="545" y="31">Features <tspan class="sym">H</tspan></text>
+    <g transform="translate(482 70)"><path fill="#acceeb" d="M0 0H120V34H0Z"/><path fill="#79b1df" d="M0 0H30V34H0Z"/><path fill="#e9f3fc" d="M60 0H90V34H60Z"/><use xlink:href="#vector"/></g>
+    <g transform="translate(482 160)"><path fill="#acceeb" d="M0 0H120V34H0Z"/><path fill="#e9f3fc" d="M0 0H30V34H0Z"/><path fill="#5595ce" d="M60 0H90V34H60Z"/><use xlink:href="#vector"/></g>
+    <g transform="translate(482 250)"><path fill="#e9f3fc" d="M0 0H120V34H0Z"/><path fill="#3975ae" d="M0 0H30V34H0Z"/><path fill="#79b1df" d="M60 0H90V34H60Z"/><use xlink:href="#vector"/></g>
+    <text class="sym" x="544" y="132">h₁</text><text class="sym" x="544" y="222">h₂</text><text class="sym" x="544" y="312">h₃</text>
+    <path stroke="#18191b" stroke-width="1.6" fill="none" d="M611 87H641V267H611M611 177H641"/><circle cx="641" cy="177" r="3"/>
+    <path class="flow" d="M641 177H677"/>
+  </g>
+  <g id="masked-pooling">
+    <g stroke="#fff" stroke-width="1.5" stroke-linejoin="round">
+      <path fill="#fff1b4" d="M680 99 692 88 811 121 799 132Z"/>
+      <path fill="#e9bb56" d="M799 132 811 121V211L799 222Z"/>
+      <path fill="url(#gold)" d="M680 99 799 132V222L680 255Z"/>
+    </g>
+    <text x="739" y="171">Masked</text><text x="739" y="195">pooling</text>
+    <path class="flow" d="M739 311V241"/>
+    <g transform="translate(685 313)" stroke="#536877" stroke-width="1.2">
+      <rect width="72" height="36" fill="#cce3ed"/><rect x="72" width="36" height="36" fill="#e4e4e4"/><path d="M36 0V36"/>
+    </g>
+    <text x="703" y="338">1</text><text x="739" y="338">1</text><text x="775" y="338">0</text>
+    <text x="739" y="378">Validity mask <tspan class="sym">m</tspan></text>
+    <path class="flow" d="M812 177H839"/>
+  </g>
+  <g id="binary-head">
+    <g transform="translate(841 160) scale(.8 1)"><rect width="120" height="34" fill="url(#cell)"/><use xlink:href="#vector"/></g>
+    <text class="sym" x="890" y="221">z</text>
+    <path class="flow" d="M945 177H973"/>
+    <g fill="#e4e8f6" stroke="white" stroke-width="1.5"><rect x="984" y="147" width="86" height="44"/><rect x="975" y="155" width="86" height="44"/></g>
+    <text x="1018" y="184">Linear</text>
+    <path class="flow" d="M1018 200V233"/><circle cx="1018" cy="255" r="20" fill="white" stroke="#16191c" stroke-width="1.9"/><text class="sym" x="1018" y="261">σ</text>
+    <path class="flow" d="M1018 275V355"/><circle cx="1018" cy="315" r="3"/>
+    <text x="1018" y="378">Probability <tspan class="sym">p</tspan></text>
+  </g>
+  <g id="training-only">
+    <rect x="820" y="245" width="142" height="158" rx="12" stroke="#226c79" stroke-width="1.5" stroke-dasharray="8 5" fill="none"/>
+    <text class="note" x="891" y="272">Training only</text>
+    <rect x="850" y="294" width="82" height="42" fill="#e4e8f6"/><text x="891" y="322">BCE</text>
+    <path class="loss" d="M1018 315H933"/><path class="loss" d="M891 358V337"/>
+    <text x="891" y="378">Target <tspan class="sym">y</tspan></text>
+  </g>
+  <g id="legend">
+    <path class="flow" d="M31 367H82"/><text x="156" y="374">Forward pass</text>
+    <path class="loss" d="M247 367H298"/><text x="374" y="374">Loss input</text>
+    <circle cx="484" cy="367" r="15" fill="white" stroke="#16191c" stroke-width="1.65"/><text class="sym" x="484" y="373">σ</text><text x="551" y="374">Sigmoid</text>
+  </g>
+</svg>

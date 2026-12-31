@@ -1,0 +1,49 @@
+{
+  "pages": [{
+    "name":"MultiScale", "width":864, "height":346,
+    "nodes":[
+      {"id":"msInputName","master":"Label","x":64,"y":102,"width":100,"height":44,"text":"Input *X*\n*C* × *L*"},
+      {"id":"msInput","master":"Matrix","x":64,"y":162,"width":96,"height":56},
+      {"id":"msStride","master":"Label","x":188,"y":25,"width":175,"text":"All branches: stride 1","fontPt":15},
+      {"id":"msConvThree","master":"LinearHead","x":203,"y":62,"width":106,"height":42,"text":"Conv 1 × 3"},
+      {"id":"msPadThree","master":"Label","x":203,"y":96,"width":106,"fontPt":14,"text":"Padding 1"},
+      {"id":"msThree","master":"Matrix","x":329,"y":62,"width":96,"height":56},
+      {"id":"msThreeSize","master":"Label","x":329,"y":103,"width":110,"fontPt":15,"text":"*F*_{3} : *D* × *L*"},
+      {"id":"msConvFive","master":"LinearHead","x":203,"y":162,"width":106,"height":42,"text":"Conv 1 × 5"},
+      {"id":"msPadFive","master":"Label","x":203,"y":196,"width":106,"fontPt":14,"text":"Padding 2"},
+      {"id":"msFive","master":"Matrix","x":329,"y":162,"width":96,"height":56},
+      {"id":"msFiveSize","master":"Label","x":329,"y":203,"width":110,"fontPt":15,"text":"*F*_{5} : *D* × *L*"},
+      {"id":"msConvSeven","master":"LinearHead","x":203,"y":262,"width":106,"height":42,"text":"Conv 1 × 7"},
+      {"id":"msPadSeven","master":"Label","x":203,"y":296,"width":106,"fontPt":14,"text":"Padding 3"},
+      {"id":"msSeven","master":"Matrix","x":329,"y":262,"width":96,"height":56},
+      {"id":"msSevenSize","master":"Label","x":329,"y":303,"width":110,"fontPt":15,"text":"*F*_{7} : *D* × *L*"},
+      {"id":"msJoin","master":"Concat","x":417,"y":162,"width":36,"height":36},
+      {"id":"msStackName","master":"Label","x":517,"y":103,"width":150,"text":"Channel concat"},
+      {"id":"msStack","master":"Tensor","x":517,"y":162,"width":116,"height":80},
+      {"id":"msStackSize","master":"Label","x":517,"y":219,"width":110,"text":"3*D* × *L*"},
+      {"id":"msProjectName","master":"Label","x":638,"y":115,"width":90,"text":"Projection"},
+      {"id":"msProject","master":"Projection","x":638,"y":162,"width":78,"height":54,"text":"1 × 1"},
+      {"id":"msProjectSize","master":"Label","x":638,"y":208,"width":94,"text":"*C* × *L*"},
+      {"id":"msAdd","master":"Add","x":714,"y":162,"width":36,"height":36},
+      {"id":"msOutput","master":"Matrix","x":800,"y":162,"width":96,"height":56},
+      {"id":"msOutputName","master":"Label","x":800,"y":102,"width":100,"height":44,"text":"Output *Y*\n*C* × *L*"},
+      {"id":"msSkipName","master":"Label","x":565,"y":310,"width":190,"text":"Identity skip *X*"}
+    ],
+    "edges":[
+      {"from":"msInput:R:0.25","to":"msConvThree:L","viaX":130},
+      {"from":"msInput:R","to":"msConvFive:L"},
+      {"from":"msInput:R:0.75","to":"msConvSeven:L","viaX":130},
+      {"from":"msConvThree:R","to":"msThree:L"},
+      {"from":"msConvFive:R","to":"msFive:L"},
+      {"from":"msConvSeven:R","to":"msSeven:L"},
+      {"from":"msThree:R","to":"msJoin:T","viaY":62},
+      {"from":"msFive:R","to":"msJoin:L"},
+      {"from":"msSeven:R","to":"msJoin:B","viaY":262},
+      {"from":"msJoin:R","to":"msStack:L"},
+      {"from":"msStack:R","to":"msProject:L"},
+      {"from":"msProject:R","to":"msAdd:L"},
+      {"from":"msInput:B","to":"msAdd:B","viaY":330},
+      {"from":"msAdd:R","to":"msOutput:L"}
+    ]
+  }]
+}

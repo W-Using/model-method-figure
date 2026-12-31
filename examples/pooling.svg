@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 用途：把总图中的池化模块展开，以可复算的英文例子说明先屏蔽、后归一化及原特征旁路。 -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1092 408" width="1092" height="408" role="img" aria-labelledby="title desc">
+  <title id="title">Masked pooling over three windows</title>
+  <desc id="desc">Projection scores are ln 2, zero and ln 4. The mask excludes the last window before softmax. The weights are two thirds, one third and zero. The output is four thirds, one, one, one.</desc>
+  <defs>
+    <linearGradient id="gold" x2="1" y2="0.7"><stop stop-color="#fff5ce"/><stop offset="1" stop-color="#ffdc77"/></linearGradient>
+    <linearGradient id="weight"><stop stop-color="#ffdd7a"/><stop offset="1" stop-color="#efb869"/></linearGradient>
+    <linearGradient id="cell"><stop stop-color="#b8def1"/><stop offset="1" stop-color="#f8da88"/></linearGradient>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#18191b"/></marker>
+    <g id="vector" stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
+      <path fill="#d9ecf6" d="M0 0 8-10H128L120 0Z"/>
+      <path fill="#74a7c9" d="M120 0 128-10V24L120 34Z"/>
+      <path d="M30 34V0L38-10M60 34V0L68-10M90 34V0L98-10" fill="none"/>
+      <path d="M0 0H120V34H0Z" fill="none"/>
+    </g>
+    <g id="projector">
+      <g stroke="white" stroke-width="1.4" stroke-linejoin="round"><path d="M0-26 10-35 75-27 65-18Z" fill="#fff0ac"/><path d="M65-18 75-27V9L65 18Z" fill="#e7bc58"/><path d="M0-26 65-18V18L0 26Z" fill="url(#gold)"/></g>
+      <text x="33" y="6"><tspan class="sym">w</tspan>ᵀ</text>
+    </g>
+    <style>
+      text{font:20px 'Times New Roman',Times,serif;fill:#111;text-anchor:middle}
+      .sym{font-style:italic}.op{font-size:27px}.note{font-size:18px}.white{fill:#fff}
+      .flow,.bus{fill:none;stroke:#18191b;stroke-width:1.6;stroke-linejoin:round}.flow{marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1092" height="408" fill="white"/>
+  <g id="features-H">
+    <text x="105" y="40">Features <tspan class="sym">H</tspan></text>
+    <text class="sym" x="26" y="119">h₁</text><text class="sym" x="26" y="211">h₂</text><text class="sym" x="26" y="303">h₃</text>
+    <g transform="translate(45 96)"><path fill="#acceeb" d="M0 0H120V34H0Z"/><path fill="#79b1df" d="M0 0H30V34H0Z"/><path fill="#e9f3fc" d="M60 0H90V34H60Z"/><use xlink:href="#vector"/><text x="15" y="24">2</text><text x="45" y="24">1</text><text x="75" y="24">0</text><text x="105" y="24">1</text></g>
+    <g transform="translate(45 188)"><path fill="#acceeb" d="M0 0H120V34H0Z"/><path fill="#e9f3fc" d="M0 0H30V34H0Z"/><path fill="#5595ce" d="M60 0H90V34H60Z"/><use xlink:href="#vector"/><text x="15" y="24">0</text><text x="45" y="24">1</text><text x="75" y="24">3</text><text x="105" y="24">1</text></g>
+    <g transform="translate(45 280)"><path fill="#e9f3fc" d="M0 0H120V34H0Z"/><path fill="#3975ae" d="M0 0H30V34H0Z"/><path fill="#79b1df" d="M60 0H90V34H60Z"/><use xlink:href="#vector"/><text class="white" x="15" y="24">4</text><text x="45" y="24">0</text><text x="75" y="24">2</text><text x="105" y="24">0</text></g>
+    <path class="bus" d="M42 66H183Q193 66 193 76V329Q193 339 183 339H42Q10 339 10 326V79Q10 66 42 66Z" stroke-dasharray="7 5"/>
+    <path class="flow" d="M174 113H226"/><path class="flow" d="M174 205H226"/><path class="flow" d="M174 297H226"/>
+    <path class="flow" d="M105 339V377H912V229"/>
+    <text x="495" y="367">Original features <tspan class="sym">H</tspan></text>
+  </g>
+  <g id="shared-projection">
+    <text x="267" y="29">Shared</text><text x="267" y="51">projection</text>
+    <use xlink:href="#projector" x="229" y="113"/><use xlink:href="#projector" x="229" y="205"/><use xlink:href="#projector" x="229" y="297"/>
+    <path class="flow" d="M305 113H331"/><path class="flow" d="M305 205H331"/><path class="flow" d="M305 297H331"/>
+    <text x="355" y="40">Score</text>
+    <text x="355" y="120">ln 2</text><text x="355" y="212">0</text><text x="355" y="304">ln 4</text>
+    <path class="flow" d="M379 113H413"/><path class="flow" d="M379 205H413"/><path class="flow" d="M379 297H413"/>
+  </g>
+  <g id="mask-m">
+    <text x="465" y="24">Mask <tspan class="sym">m</tspan></text>
+    <g transform="translate(419 33)" stroke="#536877" stroke-width="1.1"><rect width="62" height="28" fill="#cce3ed"/><rect x="62" width="31" height="28" fill="#e4e4e4"/><path d="M31 0V28"/></g>
+    <text x="434" y="54">1</text><text x="465" y="54">1</text><text x="496" y="54">0</text>
+    <path class="flow" d="M465 62V80"/>
+    <rect x="415" y="82" width="100" height="246" fill="#fff9e6" stroke="#976924" rx="10" stroke-width="1.4"/>
+    <g fill="#fff0b8"><rect x="424" y="94" width="82" height="38" rx="3"/><rect x="424" y="186" width="82" height="38" rx="3"/></g>
+    <rect x="424" y="278" width="82" height="38" rx="3" fill="#e0e1e2"/>
+    <text x="465" y="120">Keep</text><text x="465" y="212">Keep</text><text x="465" y="304">Exclude</text>
+    <path class="flow" d="M516 113H543"/><path class="flow" d="M516 205H543"/><path class="flow" d="M516 297H543"/>
+    <text x="570" y="29">Masked</text><text x="570" y="51">score</text>
+    <text x="569" y="120">ln 2</text><text x="569" y="212">0</text><text x="569" y="304">−∞</text>
+    <path class="flow" d="M593 113H629"/><path class="flow" d="M593 205H629"/><path class="flow" d="M593 297H629"/>
+  </g>
+  <g id="window-softmax">
+    <g fill="#e7ebf7" stroke="white" stroke-width="1.5"><rect x="639" y="74" width="98" height="246"/><rect x="631" y="82" width="98" height="246"/></g>
+    <text x="680" y="199">Softmax</text><text class="note" x="680" y="224">over <tspan class="sym">i</tspan></text>
+    <path class="flow" d="M738 113H769"/><path class="flow" d="M738 205H769"/><path class="flow" d="M738 297H769"/>
+    <text x="813" y="40">Weights <tspan class="sym">α</tspan></text>
+    <g fill="#f9f9fa" stroke="#767d87" stroke-width="1"><rect x="771" y="102" width="81" height="22"/><rect x="771" y="194" width="81" height="22"/><rect x="771" y="286" width="81" height="22"/></g>
+    <g fill="url(#weight)"><rect x="772" y="103" width="54" height="20"/><rect x="772" y="195" width="27" height="20"/></g>
+    <text x="812" y="91">α₁ = 2/3</text><text x="812" y="183">α₂ = 1/3</text><text x="812" y="275">α₃ = 0</text>
+    <path class="bus" d="M853 113H870V297H853M853 205H870"/><circle cx="870" cy="205" r="3"/>
+    <path class="flow" d="M870 205H888"/>
+  </g>
+  <g id="weighted-sum">
+    <text x="981" y="40">Weighted sum</text>
+    <text x="981" y="113"><tspan class="sym">z</tspan> = ∑ᵢ <tspan class="sym">αᵢ hᵢ</tspan></text>
+    <circle class="bus" cx="912" cy="205" r="22"/><text class="op" x="912" y="214">×</text>
+    <path class="flow" d="M935 205H986"/><circle class="bus" cx="1010" cy="205" r="22"/><text class="op" x="1010" y="214">Σ</text>
+    <path class="flow" d="M1010 228V276"/>
+    <g transform="translate(950 286)"><rect width="120" height="34" fill="url(#cell)"/><use xlink:href="#vector"/><text class="note" x="15" y="23">4/3</text><text x="45" y="24">1</text><text x="75" y="24">1</text><text x="105" y="24">1</text></g>
+    <text class="sym" x="1010" y="350">z</text>
+  </g>
+</svg>

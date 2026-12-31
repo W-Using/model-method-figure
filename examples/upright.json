@@ -1,0 +1,122 @@
+{
+  "pages":[
+    {
+      "name":"Overview", "width":400, "height":580,
+      "nodes":[
+        {"id":"rgb","master":"Label","x":107,"y":552,"width":148,"height":36,"text":"RGB image\n3 × 224 × 224","fontPt":14.5},
+        {"id":"conv1","master":"Encoder","role":"Entry","x":107,"y":488,"width":142,"height":59,"text":"3 × 3 Conv, *s* = 2\nBN + ReLU\n24 × 112 × 112","fontPt":14.5},
+        {"id":"pool","master":"Encoder","role":"Reduce","x":107,"y":419,"width":142,"height":42,"text":"3 × 3 MaxPool, *s* = 2\n24 × 56 × 56","fontPt":13.5},
+        {"id":"group2","master":"Frame","role":"Stage","x":107,"y":329,"width":146,"height":102},
+        {"id":"down2","master":"Fusion","role":"Spatial","x":107,"y":345,"width":112,"height":40,"text":"Stage 2\nStride 2","fontPt":14.5},
+        {"id":"keep2","master":"Encoder","role":"Point","x":107,"y":302,"width":112,"height":23,"text":"Stride 1","fontPt":14.5},
+        {"id":"count2","master":"Label","x":16,"y":302,"width":30,"height":21,"text":"3×","fontPt":16},
+        {"id":"feat2","master":"Label","x":107,"y":255,"width":136,"height":19,"text":"116 × 28 × 28","fontPt":14.5},
+        {"id":"group3","master":"Frame","role":"Stage","x":107,"y":182,"width":146,"height":102},
+        {"id":"down3","master":"Fusion","role":"Spatial","x":107,"y":198,"width":112,"height":40,"text":"Stage 3\nStride 2","fontPt":14.5},
+        {"id":"keep3","master":"Encoder","role":"Point","x":107,"y":155,"width":112,"height":23,"text":"Stride 1","fontPt":14.5},
+        {"id":"count3","master":"Label","x":16,"y":155,"width":30,"height":21,"text":"7×","fontPt":16},
+        {"id":"feat3","master":"Label","x":293,"y":408,"width":132,"height":20,"text":"232 × 14 × 14","fontPt":14.5},
+        {"id":"group4","master":"Frame","role":"Stage","x":293,"y":334,"width":146,"height":102},
+        {"id":"down4","master":"Fusion","role":"Spatial","x":293,"y":350,"width":112,"height":40,"text":"Stage 4\nStride 2","fontPt":14.5},
+        {"id":"keep4","master":"Encoder","role":"Point","x":293,"y":307,"width":112,"height":23,"text":"Stride 1","fontPt":14.5},
+        {"id":"count4","master":"Label","x":384,"y":307,"width":30,"height":21,"text":"3×","fontPt":16},
+        {"id":"feat4","master":"Label","x":293,"y":260,"width":130,"height":19,"text":"464 × 7 × 7","fontPt":14.5},
+        {"id":"conv5","master":"Encoder","role":"Point","x":293,"y":202,"width":126,"height":59,"text":"1 × 1 Conv\nBN + ReLU\n1024 × 7 × 7","fontPt":14.5},
+        {"id":"mean","master":"Encoder","role":"Reduce","x":293,"y":127,"width":126,"height":42,"text":"Spatial mean\n1024 features","fontPt":14.5},
+        {"id":"fc","master":"Encoder","role":"Mix","x":293,"y":70,"width":126,"height":23,"text":"Fully connected","fontPt":14.5},
+        {"id":"output","master":"Label","x":293,"y":24,"width":140,"height":23,"text":"1000 logits","fontPt":14.5}
+      ],
+      "edges":[
+        {"from":"rgb:T","to":"conv1:B"},
+        {"from":"conv1:T","to":"pool:B"},
+        {"from":"pool:T","to":"down2:B"},
+        {"from":"down2:T","to":"keep2:B"},
+        {"from":"keep2:T","to":"feat2:B"},
+        {"from":"feat2:T","to":"down3:B"},
+        {"from":"down3:T","to":"keep3:B"},
+        {"from":"keep3:R","to":"feat3:L","viaX":200},
+        {"from":"feat3:T","to":"down4:B"},
+        {"from":"down4:T","to":"keep4:B"},
+        {"from":"keep4:T","to":"feat4:B"},
+        {"from":"feat4:T","to":"conv5:B"},
+        {"from":"conv5:T","to":"mean:B"},
+        {"from":"mean:T","to":"fc:B"},
+        {"from":"fc:T","to":"output:B"}
+      ]
+    },
+    {
+      "name":"Stride 2", "width":400, "height":580,
+      "nodes":[
+        {"id":"leftFrame","master":"Frame","role":"Stage","x":111,"y":285,"width":150,"height":188},
+        {"id":"rightFrame","master":"Frame","role":"Stage","x":289,"y":329,"width":150,"height":276},
+        {"id":"output","master":"Label","x":200,"y":17,"width":180,"height":21,"text":"2*k* × *H* × *W*","fontPt":14.5},
+        {"id":"shuffle","master":"Encoder","role":"Reduce","x":200,"y":66,"width":224,"height":43,"text":"Channel shuffle (2 groups)\n*a*_{1}, *b*_{1}, …, *a*_{k}, *b*_{k}","fontPt":14.5},
+        {"id":"join","master":"Encoder","role":"Mix","x":200,"y":130,"width":224,"height":43,"text":"Concatenate channels\n*a*_{1}, …, *a*_{k}, *b*_{1}, …, *b*_{k}","fontPt":14.5},
+        {"id":"second","master":"Label","x":305,"y":171,"width":18,"height":17,"text":"*b*","fontPt":14.5},
+        {"id":"rightNormOut","master":"Encoder","role":"Norm","x":289,"y":218,"width":120,"height":21,"text":"BN + ReLU","fontPt":14.5},
+        {"id":"rightPWOut","master":"Encoder","role":"Point","x":289,"y":258,"width":120,"height":39,"text":"1 × 1 Conv\n*k* channels","fontPt":14.5},
+        {"id":"rightNormDW","master":"Encoder","role":"Norm","x":289,"y":306,"width":120,"height":21,"text":"BN","fontPt":14.5},
+        {"id":"rightDW","master":"Fusion","role":"Spatial","x":289,"y":346,"width":120,"height":39,"text":"3 × 3 DW Conv\nStride 2","fontPt":14.5},
+        {"id":"rightNormIn","master":"Encoder","role":"Norm","x":289,"y":394,"width":120,"height":21,"text":"BN + ReLU","fontPt":14.5},
+        {"id":"rightPWIn","master":"Encoder","role":"Point","x":289,"y":434,"width":120,"height":39,"text":"1 × 1 Conv\n*k* channels","fontPt":14.5},
+        {"id":"input","master":"Label","x":200,"y":558,"width":190,"height":22,"text":"*C* × 2*H* × 2*W*","fontPt":14.5},
+        {"id":"entry","master":"Encoder","role":"Entry","x":200,"y":511,"width":202,"height":41,"text":"Full input to both paths\n*C* channels","fontPt":14.5},
+        {"id":"first","master":"Label","x":95,"y":171,"width":18,"height":17,"text":"*a*","fontPt":14.5},
+        {"id":"leftNormOut","master":"Encoder","role":"Norm","x":111,"y":218,"width":120,"height":21,"text":"BN + ReLU","fontPt":14.5},
+        {"id":"leftPW","master":"Encoder","role":"Point","x":111,"y":258,"width":120,"height":39,"text":"1 × 1 Conv\n*k* channels","fontPt":14.5},
+        {"id":"leftNormDW","master":"Encoder","role":"Norm","x":111,"y":306,"width":120,"height":21,"text":"BN","fontPt":14.5},
+        {"id":"leftDW","master":"Fusion","role":"Spatial","x":111,"y":346,"width":120,"height":39,"text":"3 × 3 DW Conv\nStride 2","fontPt":14.5}
+      ],
+      "edges":[
+        {"from":"entry:T","to":"leftDW:B","viaY":478},
+        {"from":"entry:T","to":"rightPWIn:B","viaY":478},
+        {"from":"leftDW:T","to":"leftNormDW:B"},
+        {"from":"leftNormDW:T","to":"leftPW:B"},
+        {"from":"leftPW:T","to":"leftNormOut:B"},
+        {"from":"leftNormOut:T","to":"join:B:0.10267857"},
+        {"from":"input:T","to":"entry:B"},
+        {"from":"rightPWIn:T","to":"rightNormIn:B"},
+        {"from":"rightNormIn:T","to":"rightDW:B"},
+        {"from":"rightDW:T","to":"rightNormDW:B"},
+        {"from":"rightNormDW:T","to":"rightPWOut:B"},
+        {"from":"rightPWOut:T","to":"rightNormOut:B"},
+        {"from":"rightNormOut:T","to":"join:B:0.89732143"},
+        {"from":"join:T","to":"shuffle:B"},
+        {"from":"shuffle:T","to":"output:B"}
+      ]
+    },
+    {
+      "name":"Stride 1", "width":400, "height":580,
+      "nodes":[
+        {"id":"rightFrame","master":"Frame","role":"Stage","x":289,"y":329,"width":150,"height":276},
+        {"id":"output","master":"Label","x":200,"y":17,"width":180,"height":21,"text":"2*k* × *H* × *W*","fontPt":14.5},
+        {"id":"shuffle","master":"Encoder","role":"Reduce","x":200,"y":66,"width":224,"height":43,"text":"Channel shuffle (2 groups)\n*a*_{1}, *b*_{1}, …, *a*_{k}, *b*_{k}","fontPt":14.5},
+        {"id":"join","master":"Encoder","role":"Mix","x":200,"y":130,"width":224,"height":43,"text":"Concatenate channels\n*a*_{1}, …, *a*_{k}, *b*_{1}, …, *b*_{k}","fontPt":14.5},
+        {"id":"second","master":"Label","x":305,"y":171,"width":18,"height":17,"text":"*b*","fontPt":14.5},
+        {"id":"rightNormOut","master":"Encoder","role":"Norm","x":289,"y":218,"width":120,"height":21,"text":"BN + ReLU","fontPt":14.5},
+        {"id":"rightPWOut","master":"Encoder","role":"Point","x":289,"y":258,"width":120,"height":39,"text":"1 × 1 Conv\n*k* channels","fontPt":14.5},
+        {"id":"rightNormDW","master":"Encoder","role":"Norm","x":289,"y":306,"width":120,"height":21,"text":"BN","fontPt":14.5},
+        {"id":"rightDW","master":"Fusion","role":"Spatial","x":289,"y":346,"width":120,"height":39,"text":"3 × 3 DW Conv\nStride 1","fontPt":14.5},
+        {"id":"rightNormIn","master":"Encoder","role":"Norm","x":289,"y":394,"width":120,"height":21,"text":"BN + ReLU","fontPt":14.5},
+        {"id":"rightPWIn","master":"Encoder","role":"Point","x":289,"y":434,"width":120,"height":39,"text":"1 × 1 Conv\n*k* channels","fontPt":14.5},
+        {"id":"input","master":"Label","x":200,"y":558,"width":190,"height":22,"text":"2*k* × *H* × *W*","fontPt":14.5},
+        {"id":"entry","master":"Encoder","role":"Entry","x":200,"y":511,"width":202,"height":41,"text":"Channel split\n*k* channels per path","fontPt":14.5},
+        {"id":"first","master":"Label","x":73,"y":112,"width":18,"height":17,"text":"*a*","fontPt":14.5},
+        {"id":"bypass","master":"Label","x":117,"y":323,"width":138,"height":42,"text":"Identity\nFirst *k* channels","fontPt":14.5}
+      ],
+      "edges":[
+        {"from":"entry:L","to":"join:L","viaX":36},
+        {"from":"entry:T:0.75","to":"rightPWIn:B","viaY":478},
+        {"from":"input:T","to":"entry:B"},
+        {"from":"rightPWIn:T","to":"rightNormIn:B"},
+        {"from":"rightNormIn:T","to":"rightDW:B"},
+        {"from":"rightDW:T","to":"rightNormDW:B"},
+        {"from":"rightNormDW:T","to":"rightPWOut:B"},
+        {"from":"rightPWOut:T","to":"rightNormOut:B"},
+        {"from":"rightNormOut:T","to":"join:B:0.89732143"},
+        {"from":"join:T","to":"shuffle:B"},
+        {"from":"shuffle:T","to":"output:B"}
+      ]
+    }
+  ]
+}

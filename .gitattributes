@@ -1,0 +1,9 @@
+# 用途：跨平台保留文本和二进制资源，版本 ZIP 不包含 Git 配置文件。
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.vsdx binary
+*.vssx binary
+*.vstx binary
+/.gitattributes export-ignore
+/.gitignore export-ignore

@@ -1,0 +1,91 @@
+{
+  "pages": [
+    {
+      "name": "Overview", "width": 864, "height": 332,
+      "nodes": [
+        {"id":"windows", "master":"Label", "x":82, "y":20, "text":"Signal windows"},
+        {"id":"x1", "master":"Signal", "x":82, "y":82},
+        {"id":"x2", "master":"Signal", "x":82, "y":154},
+        {"id":"x3", "master":"Signal", "x":82, "y":226},
+        {"id":"enc", "master":"Encoder", "x":237, "y":154, "width":112, "height":238, "text":"Shared\nencoder"},
+        {"id":"features", "master":"Label", "x":384, "y":20, "text":"Features *H*"},
+        {"id":"bundle", "master":"Frame", "x":384, "y":154, "width":134, "height":218},
+        {"id":"h1", "master":"Feature", "x":384, "y":82},
+        {"id":"h2", "master":"Feature", "x":384, "y":154},
+        {"id":"h3", "master":"Feature", "x":384, "y":226},
+        {"id":"pool", "master":"Fusion", "x":537, "y":154, "width":110, "height":130, "text":"Masked\npooling"},
+        {"id":"valid", "master":"Mask", "x":537, "y":264, "values":[1,1,0]},
+        {"id":"validLabel", "master":"Label", "x":537, "y":299, "text":"Validity mask *m*"},
+        {"id":"repr", "master":"Feature", "x":666, "y":154, "width":82},
+        {"id":"reprLabel", "master":"Label", "x":666, "y":119, "width":44, "text":"*z*"},
+        {"id":"head", "master":"LinearHead", "x":790, "y":154},
+        {"id":"sig", "master":"Sigmoid", "x":790, "y":212},
+        {"id":"prob", "master":"Probability", "x":790, "y":265, "level":0.66},
+        {"id":"outputLabel", "master":"Label", "x":790, "y":299, "text":"Probability *p*"},
+        {"id":"train", "master":"Frame", "x":666, "y":262, "width":123, "height":122},
+        {"id":"trainLabel", "master":"Label", "x":666, "y":216, "width":112, "text":"Training only", "fontPt":14},
+        {"id":"loss", "master":"Loss", "x":666, "y":265, "width":76, "height":32, "text":"BCE"},
+        {"id":"target", "master":"Label", "x":666, "y":308, "width":85, "height":20, "text":"Target *y*"},
+        {"id":"legend", "master":"Label", "x":213, "y":299, "width":395, "text":"*σ*: Sigmoid      BCE: Binary cross-entropy"}
+      ],
+      "edges": [
+        {"from":"x1:R","to":"enc:L:0.1975"}, {"from":"x2:R","to":"enc:L"}, {"from":"x3:R","to":"enc:L:0.8025"},
+        {"from":"enc:R:0.1975","to":"h1:L"}, {"from":"enc:R","to":"h2:L"}, {"from":"enc:R:0.8025","to":"h3:L"},
+        {"from":"bundle:R","to":"pool:L"}, {"from":"valid:T","to":"pool:B"},
+        {"from":"pool:R","to":"repr:L"}, {"from":"repr:R","to":"head:L"},
+        {"from":"head:B","to":"sig:T"}, {"from":"sig:B","to":"prob:T"},
+        {"from":"prob:L","to":"loss:R","style":"Auxiliary"}, {"from":"target:T","to":"loss:B","style":"Auxiliary"}
+      ]
+    },
+    {
+      "name":"Pooling", "width":864, "height":332,
+      "nodes":[
+        {"id":"features", "master":"Label", "x":79, "y":24, "text":"Features *H*"},
+        {"id":"bundle", "master":"Frame", "x":79, "y":158, "width":136, "height":218},
+        {"id":"h1", "master":"Feature", "x":79, "y":85, "values":[2,1,0,1]},
+        {"id":"h2", "master":"Feature", "x":79, "y":158, "values":[0,1,3,1]},
+        {"id":"h3", "master":"Feature", "x":79, "y":231, "values":[4,0,2,0]},
+        {"id":"sharedLabel", "master":"Label", "x":202, "y":26, "width":90, "height":44, "text":"Shared\nprojection"},
+        {"id":"project1", "master":"Projection", "x":202, "y":85, "text":"*w*^{T}"},
+        {"id":"project2", "master":"Projection", "x":202, "y":158, "text":"*w*^{T}"},
+        {"id":"project3", "master":"Projection", "x":202, "y":231, "text":"*w*^{T}"},
+        {"id":"scoreLabel", "master":"Label", "x":278, "y":24, "width":58, "text":"Score"},
+        {"id":"s1", "master":"Label", "x":278, "y":85, "width":36, "text":"ln 2"},
+        {"id":"s2", "master":"Label", "x":278, "y":158, "width":36, "text":"0"},
+        {"id":"s3", "master":"Label", "x":278, "y":231, "width":36, "text":"ln 4"},
+        {"id":"maskLabel", "master":"Label", "x":370, "y":16, "width":96, "text":"Mask *m*"},
+        {"id":"valid", "master":"Mask", "x":370, "y":43, "values":[1,1,0]},
+        {"id":"gate", "master":"Frame", "x":370, "y":164, "width":100, "height":188},
+        {"id":"keep1", "master":"Label", "x":370, "y":85, "width":100, "text":"Keep: ln 2"},
+        {"id":"keep2", "master":"Label", "x":370, "y":158, "width":100, "text":"Keep: 0"},
+        {"id":"drop3", "master":"Label", "x":370, "y":231, "width":100, "text":"Set to −∞"},
+        {"id":"norm", "master":"Softmax", "x":491, "y":158, "width":87, "height":194, "text":"Softmax\nover *i*"},
+        {"id":"weights", "master":"Label", "x":606, "y":24, "width":106, "text":"Weights *α*"},
+        {"id":"alphas", "master":"Frame", "x":606, "y":154, "width":104, "height":220},
+        {"id":"a1", "master":"Weight", "x":606, "y":85, "width":76, "level":0.6666666667},
+        {"id":"a2", "master":"Weight", "x":606, "y":158, "width":76, "level":0.3333333333},
+        {"id":"a3", "master":"Weight", "x":606, "y":231, "width":76, "level":0},
+        {"id":"v1", "master":"Label", "x":606, "y":60, "width":94, "text":"*α*_{1} = 2/3"},
+        {"id":"v2", "master":"Label", "x":606, "y":133, "width":94, "text":"*α*_{2} = 1/3"},
+        {"id":"v3", "master":"Label", "x":606, "y":206, "width":94, "text":"*α*_{3} = 0"},
+        {"id":"sumLabel", "master":"Label", "x":764, "y":24, "text":"Weighted sum"},
+        {"id":"equation", "master":"Label", "x":764, "y":85, "width":165, "text":"*z* = Σ_{i} *α*_{i} *h*_{i}"},
+        {"id":"scale", "master":"Multiply", "x":703, "y":158},
+        {"id":"reduce", "master":"Sum", "x":798, "y":158},
+        {"id":"repr", "master":"Feature", "x":798, "y":231, "values":["4/3",1,1,1]},
+        {"id":"reprLabel", "master":"Label", "x":798, "y":271, "width":55, "text":"*z*"},
+        {"id":"skipLabel", "master":"Label", "x":395, "y":289, "width":200, "text":"Original features *H*"}
+      ],
+      "edges":[
+        {"from":"h1:R","to":"project1:L"}, {"from":"h2:R","to":"project2:L"}, {"from":"h3:R","to":"project3:L"},
+        {"from":"project1:R","to":"s1:L"}, {"from":"project2:R","to":"s2:L"}, {"from":"project3:R","to":"s3:L"},
+        {"from":"s1:R","to":"keep1:L"}, {"from":"s2:R","to":"keep2:L"}, {"from":"s3:R","to":"drop3:L"},
+        {"from":"valid:B","to":"gate:T"},
+        {"from":"keep1:R","to":"norm:L:0.1237"}, {"from":"keep2:R","to":"norm:L"}, {"from":"drop3:R","to":"norm:L:0.8763"},
+        {"from":"norm:R:0.1237","to":"a1:L"}, {"from":"norm:R","to":"a2:L"}, {"from":"norm:R:0.8763","to":"a3:L"},
+        {"from":"alphas:R:0.5182","to":"scale:L"}, {"from":"bundle:B","to":"scale:B","viaY":310},
+        {"from":"scale:R","to":"reduce:L"}, {"from":"reduce:B","to":"repr:T"}
+      ]
+    }
+  ]
+}
