@@ -2,6 +2,13 @@
 
 记录影响使用方式、图纸兼容性和交付的版本变化。
 
+## v1.1.1 — 2026-12-31
+
+- 安装包同步公开仓库的下载说明和使用许可。无需邀请即可免费使用、发表自己生成的图，或为本项目 Fork 并提交改进；资源再分发仍受 [LICENSE](LICENSE) 限制。
+- 增加 [贡献指南](https://github.com/W-Using/model-method-figure/blob/main/CONTRIBUTING.md)、[三类反馈表单](https://github.com/W-Using/model-method-figure/issues/new/choose) 和 PR 模板。外部贡献须经维护者审核与 GitHub 自动检查。
+- `verify.ps1` 现在核对技能版本、首页版本、下载链接、安装命令和更新记录。仓库中的 PR 检查也会执行这一步。
+- 绘图算法、模具、图纸和命令参数未变。已有 v1.1.0 图稿无需重画；升级时保留个人图稿，按 [安装说明](README.md) 整体替换技能目录。
+
 ## v1.1.0
 
 - 默认先看原生候选稿的预览，也可以明确要求直接交付 Visio。
