@@ -47,3 +47,12 @@ git switch -c fix/arrow-spacing upstream/main
 - 贡献者的 PR 由 [@W-Using](https://github.com/W-Using) 审核。推送新的代码改动后需重新审核。维护者自己的 PR 也要通过检查，但 GitHub 不允许自己批准自己的 PR。不要直接推送 `main`。
 - 用关联 GitHub 的提交邮箱或 GitHub 提供的 `noreply` 地址。合并时保留作者信息；多人共同完成且压缩提交时，使用 [Co-authored-by](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors) 记录真实作者。合并后可查看[贡献者统计](https://github.com/W-Using/model-method-figure/graphs/contributors)。署名不授予仓库写权限。
 - 提交前阅读 [使用许可](LICENSE)。只提交自己有权提供的材料；对第三方方法补足出处，不复制无权分发的图稿和素材。
+
+## 正式发布清单（维护者）
+
+合并代码不等于发布。每次获准正式发布都要递增版本；文档、许可或分发修正也要更新补丁号。普通贡献 PR 无需自行发版。
+
+1. 从最新 `main` 建立发布分支。以 `SKILL.md` 的 `metadata.version` 为准，同步 README 顶部、下载链接和示例 ZIP 名，在 `CHANGELOG.md` 顶部写明日期、变化及升级影响。运行 `scripts/verify.ps1` 后提交 PR。
+2. 检查通过并合并后，根据合并提交创建同名版本标签 `vX.Y.Z`。用 `git archive --format=zip --prefix=model-method-figure/` 从该提交打包，生成 `model-method-figure-vX.Y.Z.zip` 和同名 `.zip.sha256`。不要改写旧标签或替换历史附件。
+3. 解压到新目录，运行 `skills-ref validate` 和 `scripts/verify.ps1 -Visio`，检查原生图、重开及导出。发布中文 GitHub Release，上传这两个附件并设为 Latest。
+4. 核对 `main`、标签和 Release 提交，匿名回下载附件，核对摘要、安装包内容和主页链接。只有上述检查通过后才对用户宣布发布完成。

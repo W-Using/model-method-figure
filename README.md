@@ -2,7 +2,9 @@
 
 把论文方法、公式和模型代码画成可编辑的**英文模型图**。这是独立的 [Agent Skill](https://agentskills.io/specification)，可以画整网、子模块、训练与推理路径。助手负责读懂方法和安排布局；本地脚本按 JSON 图纸生成原生 Visio 图，不会自动把模型代码转换为图纸。
 
-**v1.1.0**　[下载正式版](https://github.com/W-Using/model-method-figure/releases/latest) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/W-Using/model-method-figure/issues/new/choose) · [贡献指南](https://github.com/W-Using/model-method-figure/blob/main/CONTRIBUTING.md) · [使用授权](LICENSE)
+**v1.1.1**　[下载正式版](https://github.com/W-Using/model-method-figure/releases/latest) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/W-Using/model-method-figure/issues/new/choose) · [贡献指南](https://github.com/W-Using/model-method-figure/blob/main/CONTRIBUTING.md) · [使用授权](LICENSE)
+
+**本版更新**：无需邀请即可下载和使用。新增三类反馈表单、贡献审核流程和版本一致性检查。绘图效果与 v1.1.0 相同。
 
 没有额外要求时用 **Classic**：Times New Roman、白色分面、立体网络块与连续渐变的分格向量。两路默认蓝黄；三路融合用暖黄、杏橙、柔紫区分分支，蓝色表示相同的池化操作。看清中间量比增加模块数重要。处理定稿时保留原稿样式。只有明确要求换风格时才采用下面的参考流程。
 
@@ -12,7 +14,7 @@
 
 ## 三步开始
 
-1. **获取完整目录**。无需登录或邀请。下载 [v1.1.0 安装包](https://github.com/W-Using/model-method-figure/releases/download/v1.1.0/model-method-figure-v1.1.0.zip) 和 [SHA-256 校验文件](https://github.com/W-Using/model-method-figure/releases/download/v1.1.0/model-method-figure-v1.1.0.zip.sha256)，核对摘要后解压。不要只复制 `SKILL.md`，也不要把版本号留在技能文件夹名上。使用 Git 的用户可改用 `git clone https://github.com/W-Using/model-method-figure.git`。
+1. **获取完整目录**。无需登录或邀请。下载 [v1.1.1 安装包](https://github.com/W-Using/model-method-figure/releases/download/v1.1.1/model-method-figure-v1.1.1.zip) 和 [SHA-256 校验文件](https://github.com/W-Using/model-method-figure/releases/download/v1.1.1/model-method-figure-v1.1.1.zip.sha256)，核对摘要后解压。不要只复制 `SKILL.md`，也不要把版本号留在技能文件夹名上。使用 Git 的用户可改用 `git clone https://github.com/W-Using/model-method-figure.git`。
 2. **选择使用范围**。无需安装即可直接指定读取 [SKILL.md](SKILL.md)。需要自动发现时，把解压出的整个 `model-method-figure` 文件夹放入客户端已支持的技能目录。例如，项目级 Claude Code 使用 `.claude/skills/model-method-figure/SKILL.md`；支持 `.agents/skills` 的客户端使用 `.agents/skills/model-method-figure/SKILL.md`。二选一，不嵌套同名目录。重新加载技能或新开会话，请助手说明命中的技能名和版本。未命中就显式给出路径。
 3. **给出方法和交付要求**。例如：
 
@@ -33,7 +35,7 @@
 **从 Release 下载时**，在两个附件所在目录打开 Windows PowerShell，解压到一个不存在的新目录。校验失败不要执行包内脚本。
 
 ```powershell
-$zip = 'model-method-figure-v1.1.0.zip'
+$zip = 'model-method-figure-v1.1.1.zip'
 $expected = ((Get-Content -LiteralPath "$zip.sha256" -Raw) -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'SHA-256 mismatch' }
 if (Test-Path -LiteralPath .\model-method-figure) { throw 'Choose a fresh directory' }

@@ -23,6 +23,19 @@ foreach ($file in Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File
 foreach ($file in 'SKILL.md','README.md','CHANGELOG.md','references/design.md','references/visio.md') {
     $path=Join-Path $root $file
     $markdown=Get-Content -LiteralPath $path -Encoding UTF8 -Raw
+    if ($file -eq 'README.md') {
+        $zip="model-method-figure-v$version.zip"
+        $url="https://github.com/W-Using/model-method-figure/releases/download/v$version/$zip"
+        if ($markdown -cnotmatch '(?m)^\*\*v(\d+\.\d+\.\d+)\*\*' -or $Matches[1] -ne $version -or
+            !$markdown.Contains("[v$version 安装包]($url)") -or !$markdown.Contains("($url.sha256)") -or
+            !$markdown.Contains("`$zip = '$zip'")) {
+            throw "README.md: align the version, download links and install command with v$version in SKILL.md."
+        }
+    } elseif ($file -eq 'CHANGELOG.md') {
+        if ($markdown -cnotmatch '(?m)^## v(\d+\.\d+\.\d+)(?=\s|$)' -or $Matches[1] -ne $version) {
+            throw "CHANGELOG.md: the first release must be v$version from SKILL.md."
+        }
+    }
     foreach ($link in [regex]::Matches($markdown,'\]\(([^)#]+)(?:#[^)]*)?\)')) {
         $target=$link.Groups[1].Value
         if ($target -match '^https?://') { continue }

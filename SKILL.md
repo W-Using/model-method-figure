@@ -5,7 +5,7 @@ license: "Proprietary. See LICENSE for authorized use and figure publication."
 compatibility: "SVG requires an agent with file and rendering tools. Native Visio automation requires Windows PowerShell 5.1 and Microsoft Visio desktop. The bundled scripts run locally without network access."
 metadata:
   author: "W-Using"
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Model Method Figure
