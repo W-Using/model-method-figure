@@ -5,7 +5,7 @@ license: "Proprietary. See LICENSE for authorized use and figure publication."
 compatibility: "SVG requires an agent with file and rendering tools. Native Visio automation requires Windows PowerShell 5.1 and Microsoft Visio desktop. The bundled scripts run locally without network access."
 metadata:
   author: "W-Using"
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Model Method Figure
@@ -40,6 +40,13 @@ metadata:
 
 ## 4. 生成和修订
 
+**先判断交付方式，已明确的不重复询问。**
+
+1. **默认先预览**：需要 Visio 时按轮次保存新图纸和原生 `.vsdx` 候选，先用 `Export` 给用户看 PNG。保留候选文件、页名、导出参数和当时的 SHA-256。修改后用新的候选和摘要，不能继续沿用前一轮批准。未确认时不操作目标文档。
+2. **直接出图**：用户明确说“直接生成 Visio”或“我自己再改”时，直接交付检查过的原生新文件，不必等二次确认。单独交付已认可的图，直接使用该候选，不从预览图重画。
+3. **放进已有文档**：用户明确指定目标、版本和新页名（例如“把刚才那张放进 paper.vsdx 的 Fig3”）后，核实目标的已保存版本，按 [Append 步骤](references/visio.md#把确认页放进另一个文档) 追加。传入预览时的源摘要和核对过的目标摘要；直接出图且已指定目标时可在内部检查后直接追加。目标与候选相同时走 `Revise`。不能从截图推断已经有原生候选。缺少的授权或目标信息才向用户询问。
+4. **交付**：重开输出、核对原页与新增页、导出新页预览和 PDF，交付新 `.vsdx` 路径、页名、按需的 PNG/PDF 与已有 JSON 图纸。避免把含其他页的整份文档当作可公开的单图。脚本失败时保留候选，绝不改为位图粘贴。
+
 - **Visio**：有 `.vsdx` 或用户指定时先读 [Visio 操作规范](references/visio.md)。脚本从本技能目录解析，不依赖当前项目的私人路径。已有文件用 `List` 和 `Inspect` 盘点后用 `Revise` 在新副本中复制修订页。新图按 [完整英文图纸](examples/method.json) 组织页面、图元与端口，用 `Draw` 拖入 [原生模具](assets/method.vssx)；用 `Export` 导出候选页并逐张查看。图形或版面超出配置能力时在副本中原生编辑，不把不相关的示例图当成成果。正式文件、参考页和用户手工修改不可覆盖。
 - **挑图元**：查 [基础图库](assets/gallery.png)、[机制图库](assets/gallery-plus.png)、[特征与算子](assets/gallery-ops.png)。不要继承示例的头数、权重或阈值。用 `role` 保持分支身份，`faceRatio` 分开控制张量正面比例和叠层宽度。见 [融合](examples/scale-fusion.json)；[通道图纸](examples/shuffle.json) 仅示范拆分与置换的表达，不是默认风格参照。连接内部节点时拆成独立节点，用 `viaX` 或 `viaY` 分流。
 - **用户指定其他风格时**：先区分仅换配色、换轮廓还是换构图。参考图原像素或原生清单可用 `Sample` 提取样式。先做角色表，再按角色给关键图元和连线分配 `role`，用同一个 `-Style` 跑 `Review` 和 `Draw`。对照 [彩色](examples/pastel.json) 和 [黑白](examples/ink.json) 如何复用 [纵向图纸](examples/upright.json)。`-Style` 不会重排坐标，不能用换颜色冒充换构图。不要将改 VSDX 压缩包、改源母版或额外后处理作为常规步骤。未匹配的轮廓在授权副本单独绘制。
@@ -67,4 +74,4 @@ $tool = Join-Path $skill 'scripts/visio.ps1'
 - **视觉**：在原尺寸沿每条线检查箭头尖、圆圈接点、分叉、跨行、裁边、重叠和遮挡；按实际栏宽再看一次。等比缩放时，印刷字号约为 `源字号 × 置入宽度 / 导出图实际宽度`，两种宽度同单位。以目标模板为准，提高 DPI 不会放大印刷文字。灰度下仍须分清分支。
 - **文件**：重开可编辑文件，确认能独立选中标签、张量和连接线，检查导出的正是当前页。交付预览、源文件或试验副本、英文图注、图名与页名对应关系，以及尚未核实的项目。源稿、写入正式文档、替换论文插图是不同操作，分别报告。
 
-**默认停在预览。** 同意目录、配色或预览不等于批准写入、删页、替换论文或上传。只有明确批准相应目标和版本后，才备份、核对源文件未变化、按授权保存并重新打开验收；若文件占用或已变化，保留候选稿，不强制关闭或覆盖。
+**保护原件。** 同意画风不等于授权写入其他文档、删页、替换论文或上传。只在独立后台实例中操作已保存文件；遇到占用、未保存修改或版本变化时保留候选稿，停止合并，不强制关闭用户窗口。

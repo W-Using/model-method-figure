@@ -172,11 +172,13 @@ function Set-BarLevel($Shape, [double]$Level) {
     }
 }
 function Set-KernelGrid($Shape, [int]$Size) {
-    # Keep all dividers on the native filter face, so the grid resizes with it.
-    $window=@($Shape.Shapes | Where-Object { $_.NameU -match '^Kernel(?:\.\d+)?$' })
-    if ($window.Count -ne 1) { throw 'Use the current Depthwise stencil for kernelSize.' }
+    $windows=@($Shape.Shapes | Where-Object { $_.NameU -match '^Kernel[12](?:\.\d+)?$' })
+    if ($windows.Count -ne 2) { throw 'Use the current Depthwise stencil for kernelSize.' }
     if ($Size -eq 1) { return }
-    $tile=$window[0]
+    foreach ($tile in $windows) { Set-FilterGrid $tile $Size }
+}
+function Set-FilterGrid($tile, [int]$Size) {
+    # Size each grid against its own face, not the whole channel panel.
     [void]$tile.AddSection(11) # Geometry2
     [void]$tile.AddRow(11,0,137) # Component header; X1/Y1 must be the first MoveTo.
     Set-Cell $tile 'Geometry2.NoFill' 1
@@ -217,7 +219,7 @@ function Add-SceneNode($Pg, $Master, $Node, $SheetHeight) {
     if ($keys['kernelSize']) { Set-KernelGrid $shape $Node.kernelSize }
     if ($keys['role']) { Set-NodePaint $shape $Node }
     if (!$customStyle) {
-        if ($Node.master -in 'Depthwise','SlimVolume','WideVolume','Ribbon' -or ($keys['role'] -and $Node.master -eq 'Feature')) {
+        if ($Node.master -in 'SlimVolume','WideVolume','Ribbon' -or ($keys['role'] -and $Node.master -eq 'Feature')) {
             Set-SolidRelief $shape
         } elseif ($Node.master -eq 'LayerBlock' -or ($keys['role'] -and $blockSizes.ContainsKey($Node.master))) {
             Add-BlockRelief $shape $Node.master

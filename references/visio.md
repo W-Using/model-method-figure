@@ -9,10 +9,44 @@
 - [分支示例](../examples/scale-fusion.json)：`branchA` 蓝、`branchB` 黄、`apricot` 杏橙、`branchC` 紫。两路用蓝黄；三路用黄、杏橙、紫，蓝色标识共同操作。适用于立体块、特征条、系数条、示意 `Feature`、分格 `Label` 和连接线。圆形计算符号保持白底深色轮廓，即使旧图纸指定分支色也不随之着色。提供实值 `values` 时不要再指定 `role`。灰度下用位置和下标区分。`-Style` 下杏橙角色改用主色与强调色的中间色。
 - 默认 `Draw` 在带分支色的楔形块和 `LayerBlock` 内用短矢量轮廓做投影；文字对准正面，不对文字加阴影。组内 `Relief` 是衬底，不是额外网络层。整体移动或缩放时选组，改文字时选组文字，改面色时选相应分面。印刷稿不要直接给文字组套模糊阴影，导出后检查 PDF 是否含位图。
 - `-Stencil` 只换母版，不会改写分支角色的固定色。用 `-Style` 的 `primary`、`accent` 指定 `branchA`、`branchB`，用 `auxiliary` 指定 `branchC` 线色并派生浅色图元；没有第三个色样时保留柔紫。取样时检查三路颜色能否区分。
-- [通道示例](../examples/shuffle.json) 展开较长的变换，用同名符号标清它在主图中的位置。只有完整输入同时进入两路时才用 `junction` 给 `Concat` 画无文字分叉点，指向它的 `Forward` 可用 `stem` 去掉箭头。沿通道拆分时标明两段索引。逐通道卷积可指定分支 `role`，窗口用对比色，不代表另一支输入。
+- [通道示例](../examples/shuffle.json) 展开较长的变换，用同名符号标清它在主图中的位置。只有完整输入同时进入两路时才用 `junction` 给 `Concat` 画无文字分叉点，指向它的 `Forward` 可用 `stem` 去掉箭头。沿通道拆分时标明两段索引。逐通道卷积可指定分支 `role`，同色系的不同格阵表示不同卷积核，不代表具体权值。
 - [通道带](../assets/shuffle.png) 的 `ChannelBand` 是一个原生组。`channels` 从左到右写八个示意格，每格如 `{"role":"branchA","text":"*a*_{1}"}`。色义限 `branchA`、`branchB`、`branchC`、`apricot`；省略格写 `…` 并保持来源颜色。`fontPt` 设置各格字号。两条带的顺序须按实际置换填写，脚本不推断算法。每格代表通道而非池化值，实际通道数与空间尺寸另标。普通 `Label` 的 `neutral` 是中性省略格，`Frame` 的 `anchor` 只隐藏框线，不会把小格编组。
 - 用 `faceRatio` 独立控制 `WideVolume` 或 `SlimVolume` 的特征面宽高比。明确写 `width,height`；正面宽度为 `height × 48/58 × faceRatio`，必须小于总宽。比如正方形输入用 `1`，扩大总宽只会增加深度。使用随附模具，改组高后仍须留下正的叠层深度。
-- `Depthwise` 用一个代表通道展示局部窗口，后侧分面示意通道深度，不按片数推断通道数。`kernelSize` 为 1–11 的整数，按真实方核分格，例如 `3` 表示 3 × 3，`7` 表示 7 × 7。其他尺寸或非方核省略该字段并用英文写明实际尺寸。格数表示窗口大小，不是步幅；逐通道核不在通道间混合。用当前模具，字号与步幅另标。若要展开跨通道的投影，不要借用这个图元。
+- `Depthwise` 用两条独立路径示意逐通道卷积：`X₁ → K₁ → Y₁`、`X₂ → K₂ → Y₂`，不是只有两个通道。`kernelSize` 为 1–11 的整数，两个独立方核按同一尺寸分格；格数不是步幅。其他尺寸或非方核省略该字段并另标实际尺寸。示例按通道倍率 1 绘制，倍率不为 1 或需要跨通道混合时要按实际关系另画。旧版单核模具请换用包内新版再重绘。普通 `Conv1D` 在层内写一次核宽即可，不要在块外加悬空格子。
+
+## 把确认页放进另一个文档
+
+先保存桌面 Visio 中的编辑。操作可信的本地 `.vsdx`，脚本不会读取当前窗口中未保存的内容。`-Source` 是原生候选稿，`-Page` 是被选中的那一页；`-Destination` 是要保留原页的文档，`-NewPage` 是新增英文页名；`-Output` 必须是第三个、尚不存在的 `.vsdx` 路径。
+
+**预览阶段**：以下例子在技能目录运行，把输出写到外部新目录。已有候选稿可跳过 `Draw`，从 `List` 确认页名。把这次的候选路径、页名和摘要保留到确认阶段；换稿要重新给用户看。用户明确要求直接交付时不需要额外等一轮确认。
+
+```powershell
+$tool = '.\scripts\visio.ps1'
+$work = '..\figure-review'
+New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null
+$candidate = Join-Path $work 'draft-01.vsdx'
+& $tool Draw -Spec .\examples\scale-fusion.json -Output $candidate
+$approvedHash = (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash
+& $tool Export -Source $candidate -Page ScaleFusion -Dpi 180 -MarginPt 10 -Output "$work\draft-01.png"
+```
+
+**确认目标后**：用示例三页文件模拟用户指定的文档。实际使用时替换 `$paper`，先确认页清单与版本。`-SourceSha256` 和 `-DestinationSha256` 可以校验先前记录的版本；不要临时重算候选摘要冒充先前认可的摘要。省略时只保护本次命令执行期间的版本。
+
+```powershell
+$paper = '.\examples\shuffle.vsdx'
+$paperHash = (Get-FileHash -LiteralPath $paper -Algorithm SHA256).Hash
+& $tool List -Source $paper
+$copy = Join-Path $work 'paper-with-Fig3.vsdx'
+& $tool Append -Source $candidate -Page ScaleFusion -Destination $paper -NewPage Fig3 `
+    -SourceSha256 $approvedHash -DestinationSha256 $paperHash -Output $copy
+& $tool List -Source $copy
+& $tool Export -Source $copy -Page Fig3 -Dpi 180 -MarginPt 10 -Output "$work\Fig3.png"
+& $tool Export -Source $copy -Page Fig3 -Output "$work\Fig3.pdf"
+```
+
+`Append` 只移入选中的一页，不另画图，也不使用系统剪贴板。输出保留目标的其他页面，包括可能包含私密信息的原页。只支持独立、非空的原生前景绘图；有背景页依赖、图片、OLE 对象或辅助线时拒绝。只选没有跨页引用、外部数据或链接依赖的候选页；不迁移源文档的审阅历史。目标可含背景页，新页放在前景页末尾。页名与已有显示名或内部名冲突时换新名，不自动改名或替换。复制同一文档内的页面请用 `Revise`。
+
+脚本在独立实例中只读打开输入，把所有原生形状作为一个选择集移入新页；先另存、重开临时稿，检查页清单、图元数、胶合关系、页面尺寸和 180 dpi 的渲染结果。遇到内容偏移、主题变化导致预览不一致或输入已变化时不提交输出。即使通过也要目检目标版式和打印结果。遇到占用或无权限时不要关闭用户窗口，保留候选再处理。
 
 ## 参考图操作：先选你要保留的东西
 

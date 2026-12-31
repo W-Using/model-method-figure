@@ -128,21 +128,12 @@ function Set-NodePaint($Shape, $Node) {
         return
     }
     if ($kind -eq 'Depthwise') {
-        # Preserve the branch across the channel stack; contrast the raised kernel.
-        $window=if ($Node.role -eq 'branchB') { $branchRoles.branchA } else { $branchRoles.branchB }
-        $faces=$Shape.Shapes
-        foreach ($face in $faces) {
-            $color=switch -Regex ($face.NameU) {
-                '^Cap\d+' { $t.light }
-                '^Flank\d+' { $t.side }
-                '^Front(?:\.\d+)?$' { $t.fill }
-                '^Kernel(?:\.\d+)?$' { $window.fill }
+        foreach ($part in $Shape.Shapes) {
+            if ($part.NameU -match '^Kernel([12])(?:\.\d+)?$') {
+                $fill=if ($Matches[1] -eq '1') { $t.fill } else { $t.side }
+                Set-Cell $part 'FillForegnd' $fill
             }
-            if ($color) { Set-Cell $face 'FillForegnd' $color }
         }
-        # The two unnamed window faces immediately precede the gridded front.
-        Set-Cell (Get-Indexed $faces 'Item' @(($faces.Count-2))) 'FillForegnd' $window.light
-        Set-Cell (Get-Indexed $faces 'Item' @(($faces.Count-1))) 'FillForegnd' $window.side
         return
     }
     if ($kind -eq 'Coefficient') {

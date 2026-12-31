@@ -49,4 +49,20 @@ $pages=@(& $tool List -Source $source)
 if ($pages.Count -ne 1 -or $pages[0].NameU -cne 'ScaleFusion') { throw 'Unexpected page in reopened drawing.' }
 & $tool Export -Source $source -Page ScaleFusion -Dpi 180 -MarginPt 10 -Output (Join-Path $folder 'scale-fusion.png')
 & $tool Export -Source $source -Page ScaleFusion -Output (Join-Path $folder 'scale-fusion.pdf')
-"Visio draw, reopen and export passed. Inspect the rendered files in $folder."
+$paper=Join-Path $root 'examples/shuffle.vsdx'
+$copy=Join-Path $folder 'paper-with-Fig3.vsdx'
+$original=(Get-FileHash -LiteralPath $paper).Hash
+$approved=(Get-FileHash -LiteralPath $source).Hash
+& $tool Append -Source $source -Page ScaleFusion -Destination $paper -NewPage Fig3 `
+    -SourceSha256 $approved -DestinationSha256 $original -Output $copy
+$pages=@(& $tool List -Source $copy)
+if (($pages.NameU -join ',') -cne 'Overview,Downsample,Split,Fig3' -or
+    (Get-FileHash -LiteralPath $source).Hash -ne $approved -or (Get-FileHash -LiteralPath $paper).Hash -ne $original) {
+    throw 'Unexpected changes to input files or appended page order.'
+}
+$proof=Join-Path $folder 'Fig3.png'
+& $tool Export -Source $copy -Page Fig3 -Dpi 180 -MarginPt 10 -Output $proof
+if ((Get-FileHash -LiteralPath $proof).Hash -ne (Get-FileHash -LiteralPath (Join-Path $folder 'scale-fusion.png')).Hash) {
+    throw 'The saved Fig3 preview differs from the candidate.'
+}
+"Visio draw, reopen, export and append passed. Inspect the rendered files in $folder."

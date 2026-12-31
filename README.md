@@ -2,7 +2,7 @@
 
 把论文方法、公式和模型代码画成可编辑的**英文模型图**。这是独立的 [Agent Skill](https://agentskills.io/specification)，可以画整网、子模块、训练与推理路径。助手负责读懂方法和安排布局；本地脚本按 JSON 图纸生成原生 Visio 图，不会自动把模型代码转换为图纸。
 
-**v1.0.0 · 2026-12-31**　[下载正式版](https://github.com/W-Using/model-method-figure/releases/tag/v1.0.0) · [全部版本](https://github.com/W-Using/model-method-figure/releases) · [更新记录](CHANGELOG.md) · [使用授权](LICENSE)
+**v1.1.0**　[下载正式版](https://github.com/W-Using/model-method-figure/releases/latest) · [全部版本](https://github.com/W-Using/model-method-figure/releases) · [更新记录](CHANGELOG.md) · [使用授权](LICENSE)
 
 没有额外要求时用 **Classic**：Times New Roman、白色分面、立体网络块与连续渐变的分格向量。两路默认蓝黄；三路融合用暖黄、杏橙、柔紫区分分支，蓝色表示相同的池化操作。看清中间量比增加模块数重要。处理定稿时保留原稿样式。只有明确要求换风格时才采用下面的参考流程。
 
@@ -12,7 +12,7 @@
 
 ## 三步开始
 
-1. **获取完整目录**。这是私有仓库，先登录获邀的 GitHub 账号。下载 Release 附件 `model-method-figure-v1.0.0.zip` 和同名 `.zip.sha256`，核对摘要后解压。不要只复制 `SKILL.md`，也不要把版本号留在技能文件夹名上。使用 Git 的用户可改用 `git clone --branch v1.0.0 https://github.com/W-Using/model-method-figure.git`。
+1. **获取完整目录**。这是私有仓库，先登录获邀的 GitHub 账号。下载对应 Release 的 ZIP 和 `.zip.sha256` 附件，核对摘要后解压。不要只复制 `SKILL.md`，也不要把版本号留在技能文件夹名上。使用 Git 的用户可改用 `git clone https://github.com/W-Using/model-method-figure.git`。
 2. **选择使用范围**。无需安装即可直接指定读取 [SKILL.md](SKILL.md)。需要自动发现时，把解压出的整个 `model-method-figure` 文件夹放入客户端已支持的技能目录。例如，项目级 Claude Code 使用 `.claude/skills/model-method-figure/SKILL.md`；支持 `.agents/skills` 的客户端使用 `.agents/skills/model-method-figure/SKILL.md`。二选一，不嵌套同名目录。重新加载技能或新开会话，请助手说明命中的技能名和版本。未命中就显式给出路径。
 3. **给出方法和交付要求**。例如：
 
@@ -33,7 +33,7 @@
 **从 Release 下载时**，在两个附件所在目录打开 Windows PowerShell，解压到一个不存在的新目录。校验失败不要执行包内脚本。
 
 ```powershell
-$zip = 'model-method-figure-v1.0.0.zip'
+$zip = 'model-method-figure-v1.1.0.zip'
 $expected = ((Get-Content -LiteralPath "$zip.sha256" -Raw) -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'SHA-256 mismatch' }
 if (Test-Path -LiteralPath .\model-method-figure) { throw 'Choose a fresh directory' }
@@ -47,7 +47,13 @@ Expand-Archive -LiteralPath $zip -DestinationPath .
 .\scripts\verify.ps1 -Visio -OutputDirectory ..\figure-trial
 ```
 
-第一条检查资源、PowerShell 语法、示例和六种模板。第二条要求新的输出目录，生成 `scale-fusion.vsdx`、`scale-fusion.png`、`scale-fusion.pdf`，并重开核对页名。试着在 Visio 中拖动乘号，检查箭头是否跟随。重试时换一个输出目录。要画自己的方法，请把 JSON 复制到项目中，按[操作指南](references/visio.md)修改后再运行 `Draw -Spec`。
+第一条检查资源、PowerShell 语法、示例和六种模板。第二条要求新的输出目录，生成 `scale-fusion.vsdx`、`scale-fusion.png`、`scale-fusion.pdf`，再把示例页追加到三页样稿的副本 `paper-with-Fig3.vsdx`，核对原页和新页预览。试着在 Visio 中拖动乘号，检查箭头是否跟随。重试时换一个输出目录。要画自己的方法，请把 JSON 复制到项目中，按[操作指南](references/visio.md)修改后再运行 `Draw -Spec`。
+
+## 先看预览，还是直接交付 Visio？
+
+- **先看效果（默认）**：说“先出预览，别动我的文档”。助手用原生候选稿导出 PNG，逐轮修改。确认后直接沿用对应 `.vsdx`，不从截图重新描图。
+- **直接交付**：说“直接生成可编辑的 Visio，我自己再改”。助手检查后直接给新文件。
+- **放到已有文档**：说“把刚确认的那张加进 `paper.vsdx`，新页叫 `Fig3`”。脚本在独立后台实例里把原生对象追加到**新副本**；原件和已打开窗口保持不变。先保存目标文件中的最新修改。详见 [Append 示例与限制](references/visio.md#把确认页放进另一个文档)。
 
 ## 默认就用论文画法
 
@@ -69,7 +75,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath .
 ```
 
 - **Overview.** [ShuffleNet V2 1.0×](https://github.com/pytorch/vision/blob/4174d08e42fb04453a373a1208bb086913347adf/torchvision/models/shufflenetv2.py) maps a 224 × 224 RGB image to 1000 logits. Each stage begins with a downsampling unit. Repeat counts refer only to subsequent split units.
-- **Downsample (D, stage 2, block 1).** Both branches take all 24 input channels. Each stride-two depthwise convolution halves the spatial dimensions. The raised 3 × 3 window represents one filter per channel. The lower frame expands the two transformations, not a second pass.
+- **Downsample (D, stage 2, block 1).** Both branches take all 24 input channels. Each stride-two depthwise convolution halves the spatial dimensions. The two rows illustrate distinct 3 × 3 kernels acting independently on two example channels. There is no summation across channels. The lower frame expands the two transformations, not a second pass.
 - **Split (S, stage 2, blocks 2–4).** Channels 1–58 pass through unchanged. Only channels 59–116 enter *T*, expanded below. Each branch outputs 58 channels in stage 2, 116 in stage 3 and 232 in stage 4. The circled C concatenates A and B. The two bands show selected channel positions before and after shuffling, not activation values. The spatial axes do not change.
 
 ## 明确想用别的画风时
@@ -102,7 +108,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath .
 独立绘制的机制示意，计算依据为 Meta Platforms, Inc. and affiliates 的 [ConvNeXt V2 Nano 实现](https://github.com/facebookresearch/ConvNeXt-V2/blob/2553895753323c6fe0b2bf390683f5ea358a42b9/models/convnextv2.py#L120-L122) 与 [GRN](https://github.com/facebookresearch/ConvNeXt-V2/blob/2553895753323c6fe0b2bf390683f5ea358a42b9/models/utils.py#L105-L116)，[原代码许可](https://github.com/facebookresearch/ConvNeXt-V2/blob/2553895753323c6fe0b2bf390683f5ea358a42b9/LICENSE)。图纸不包含原代码、原论文图或真实观测值。
 
 - **Overview.** ConvNeXt V2 Nano processes a 224 × 224 RGB image in four stages. The small plates count residual blocks. Output dimensions follow C × H × W. The lower insets describe the stem and downsampling operations, not additional inputs. The classifier returns logits.
-- **Block.** A 7 × 7 depthwise convolution with padding 3 preserves spatial size. The grid represents one channel's kernel. The inner computation switches to channels last, expands to 4C, applies GELU and GRN, then projects back to C and restores the original axis order before residual addition. At stage 3, the width changes from 320 to 1280 and back to 320 at 14 × 14.
+- **Block.** A 7 × 7 depthwise convolution with padding 3 preserves spatial size. Each illustrated input channel has its own 7 × 7 filter and corresponding output channel. The inner computation switches to channels last, expands to 4C, applies GELU and GRN, then projects back to C and restores the original axis order before residual addition. At stage 3, the width changes from 320 to 1280 and back to 320 at 14 × 14.
 - **GRN.** Each channel response is a spatial L₂ norm. Dividing by the mean response plus ε gives a gain broadcast across spatial positions. A learned scale and bias, initially zero, modulate this branch before adding the input. The profiles show illustrative channels, each strip scaled to its own maximum. The input scene and feature textures are illustrative.
 
 ## 六种独立构图

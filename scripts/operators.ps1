@@ -5,13 +5,22 @@ function New-OperatorArt($Pg, $Kind) {
     # Geometry in points, y up. Both side ports meet the contour at y = 25.
     switch ($Kind) {
         'Depthwise' {
-            # One highlighted window on a representative channel, not a filter
-            # spanning the depth. Kernel divisions come from the actual recipe.
-            Add-ChannelSolid $Pg 42 40 26 10 4
-            $null=New-Path $Pg @(7,31,11,35,35,35,31,31,7,31) $cream $white 0.65
-            $null=New-Path $Pg @(31,7,35,11,35,35,31,31,31,7) $amber $white 0.65
-            $window=New-Box $Pg 7 7 24 24 $gold $white 0.65
-            $window.NameU='Kernel'
+            # Two representative channels, each with a separately editable filter.
+            # The outer boundary is the operation, not a cross-channel connection.
+            $panel=New-Box $Pg 0 0 78 54 $white $gray 0.65
+            $panel.NameU='Boundary'
+            for ($i=1; $i -le 2; $i++) {
+                $y=if ($i -eq 1) { 39 } else { 15 }
+                $color=if ($i -eq 1) { $blue } else { $deep }
+                Add-Text $Pg 10 $y 20 19 "*X*_{${i}}" 13
+                Add-Text $Pg 68 $y 20 19 "*Y*_{${i}}" 13
+                foreach ($x in 20,50) {
+                    $null=New-Path $Pg @($x,$y,($x+8),$y) $null $ink 0.8
+                    $null=New-Path $Pg @(($x+8),$y,($x+4),($y+2),($x+4),($y-2),($x+8),$y) $ink $null
+                }
+                $filter=New-Box $Pg 29 ($y-10) 20 20 $color $white 0.5
+                $filter.NameU="Kernel$i"
+            }
         }
         'LayerNorm' {
             # Illustrative channels: mean 4, population SD sqrt(5). Right scale is

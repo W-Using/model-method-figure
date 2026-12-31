@@ -87,7 +87,7 @@
         {"id":"lastAxis","master":"Frame","x":441,"y":94,"width":512,"height":156},
         {"id":"axisLabel","master":"Label","x":441,"y":34,"width":464,"height":23,"text":"Channels last  ·  NHWC","bold":true},
         {"id":"input","master":"SlimVolume","x":47,"y":107,"width":60,"height":55},
-        {"id":"depthwise","master":"Depthwise","x":137,"y":107,"width":61,"height":46,"kernelSize":7},
+        {"id":"depthwise","master":"Depthwise","x":137,"y":107,"width":78,"height":54,"kernelSize":7},
         {"id":"ln","master":"LayerNorm","x":222,"y":107,"width":50,"height":38},
         {"id":"expand","master":"ExpandChannels","x":290,"y":107,"width":49,"height":40},
         {"id":"activation","master":"Gelu","x":354,"y":107,"width":42,"height":39},

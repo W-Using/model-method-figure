@@ -1,10 +1,13 @@
 ﻿#Requires -Version 5.1
-# 用途：在独立 Visio 进程中构建模具、组图、只读盘点、导出或修订副页，始终拒绝覆盖现有文件。
+# 用途：独立运行 Visio，绘图、导出、修订副页或将已确认的原生页追加到文档副本，不覆盖原件。
 [CmdletBinding()]
 param(
     [Parameter(Mandatory, Position=0)]
-    [ValidateSet('Build','Draw','Review','List','Inspect','Sample','Revise','Export')][string]$Action,
+    [ValidateSet('Build','Draw','Review','List','Inspect','Sample','Revise','Append','Export')][string]$Action,
     [string]$Source, [string]$Page, [string]$NewPage, [string]$Spec, [string]$Style,
+    [string]$Destination,
+    [ValidatePattern('^[0-9a-fA-F]{64}$')][string]$SourceSha256,
+    [ValidatePattern('^[0-9a-fA-F]{64}$')][string]$DestinationSha256,
     [ValidateSet('DualBranch','Multimodal','Pretrain','Distillation','MultiScale','AttentionLoss','All')][string]$Template,
     [string]$Output, [string]$Stencil = (Join-Path $PSScriptRoot '..\assets\method.vssx'),
     [ValidateRange(72,1200)][int]$Dpi = 600,
@@ -102,15 +105,16 @@ $argumentsByAction = @{
     Inspect = 'Source Page Output'
     Sample  = 'Source Spec Output'
     Revise  = 'Source Page NewPage Output Spec'
+    Append  = 'Source Page Destination NewPage Output SourceSha256 DestinationSha256'
     Export  = 'Source Page Output Dpi MarginPt'
 }
 $allowed = $argumentsByAction[$Action].Split(' ')
 if ($Action -in 'Draw','Review' -and ($PSBoundParameters.ContainsKey('Spec') -eq $PSBoundParameters.ContainsKey('Template'))) {
     throw "$Action requires exactly one of -Spec or -Template."
 }
-foreach ($arg in 'Output','Source','Page','NewPage','Spec','Template','Dpi','MarginPt','Stencil','Gallery','Palette','Style') {
+foreach ($arg in 'Output','Source','Page','NewPage','Spec','Template','Dpi','MarginPt','Stencil','Gallery','Palette','Style','Destination','SourceSha256','DestinationSha256') {
     if ($arg -notin $allowed -and $PSBoundParameters.ContainsKey($arg)) { throw "Unexpected -$arg for $Action" }
-    if ($arg -in $allowed -and $arg -notin 'Spec','Template','Dpi','MarginPt','Gallery','Style') {
+    if ($arg -in $allowed -and $arg -notin 'Spec','Template','Dpi','MarginPt','Gallery','Style','SourceSha256','DestinationSha256') {
         if ([string]::IsNullOrWhiteSpace((Get-Variable $arg -ValueOnly))) { throw "Missing -$arg for $Action" }
     }
 }
@@ -118,7 +122,7 @@ if ($Action -eq 'Sample' -and !$Spec) { throw 'Sample requires -Spec mapping sha
 $stage = $null
 if ($Output) {
     $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
-    $extensions = @{Build='.vssx';Draw=@('.vsdx','.vstx');Revise='.vsdx';Inspect='.json';Sample='.json';Export=@('.png','.pdf')}
+    $extensions = @{Build='.vssx';Draw=@('.vsdx','.vstx');Revise='.vsdx';Append='.vsdx';Inspect='.json';Sample='.json';Export=@('.png','.pdf')}
     $ext = [IO.Path]::GetExtension($Output)
     if ($ext -notin $extensions[$Action]) { throw "Invalid $Action output extension: $ext" }
     if ($ext -ne '.png' -and $PSBoundParameters.ContainsKey('MarginPt')) { throw '-MarginPt is for PNG exports only.' }
@@ -128,6 +132,12 @@ if ($Output) {
     $stage = Join-Path $folder ('.' + [guid]::NewGuid().ToString('N') + $ext)
 }
 if ($Source -and $Action -ne 'Sample') { $Source = Resolve-Source $Source '.vsdx' }
+if ($Action -eq 'Append') {
+    $Destination = Resolve-Source $Destination '.vsdx'
+    if ($Source -eq $Destination) { throw 'Use Revise to duplicate a page within one document.' }
+    $SourceSha256 = Get-CheckedHash $Source $SourceSha256
+    $DestinationSha256 = Get-CheckedHash $Destination $DestinationSha256
+}
 if ($customStyle -and $PSBoundParameters.ContainsKey('Stencil')) { throw 'Use either -Style or -Stencil, not both.' }
 if ($Action -eq 'Draw' -and !$customStyle) { $Stencil = Resolve-Source $Stencil '.vssx' }
 function Read-Recipe([string]$Path) {
@@ -183,13 +193,27 @@ if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Run with Windows PowerShel
 
 # Never attach to the interactive instance. RO + no MRU, macros, workspace or data refresh.
 $readFlags = 2 + 8 + 128 + 256 + 1024
-$app = $null
-try {
+function Close-DrawingSession($Instance) {
     try {
-        $app = New-Object -ComObject Visio.InvisibleApp
-        $app.AlertResponse = 2
-        $app.EventsEnabled = 0
-        $app.ScreenUpdating = 0
+        for ($i=$Instance.Documents.Count; $i -gt 0; $i--) {
+            $openDoc = Get-Indexed $Instance.Documents 'Item' @($i)
+            $openDoc.Saved = $true
+            $openDoc.Close()
+        }
+    } finally { $Instance.Quit() }
+}
+function New-DrawingSession {
+    $instance = New-Object -ComObject Visio.InvisibleApp
+    try {
+        $instance.AlertResponse = 2
+        $instance.EventsEnabled = 0
+        $instance.ScreenUpdating = 0
+        return ,$instance
+    } catch { $instance.Quit(); throw }
+}
+try {
+    $app = New-DrawingSession
+    try {
         switch ($Action) {
             'Build' {
                 $library = New-MethodStencil $app
@@ -204,6 +228,14 @@ try {
                 $drawing = $app.Documents.Add('')
                 New-MethodDrawing $drawing $library $recipe -IncludeGallery:$Gallery
                 $drawing.RemovePersonalInformation = $true
+                $drawing.SaveAsEx($stage, 0)
+            }
+            'Append' {
+                $preview = $app.Documents.OpenEx($Source, $readFlags)
+                $approved = Get-DrawingPage $preview $Page
+                $drawing = $app.Documents.OpenEx($Destination, $readFlags)
+                $before = @(Get-PageRoster $drawing)
+                Add-ApprovedPage $drawing $approved $NewPage
                 $drawing.SaveAsEx($stage, 0)
             }
             'Revise' {
@@ -231,19 +263,22 @@ try {
                 }
             }
         }
-    } finally {
-        if ($app) {
-            try {
-                for ($i=$app.Documents.Count; $i -gt 0; $i--) {
-                    $openDoc = Get-Indexed $app.Documents 'Item' @($i)
-                    $openDoc.Saved = $true
-                    $openDoc.Close()
-                }
-            } finally { $app.Quit() }
-        }
-    }
+    } finally { Close-DrawingSession $app }
     if ($stage) {
         if ((Get-Item -LiteralPath $stage -Force).Length -eq 0) { throw "Empty $Action output" }
+        if ($Action -eq 'Append') {
+            # Reopening a just-closed SaveAsEx document in the writer can block OpenEx.
+            # Validate from disk in an independent session, never against live writer objects.
+            $reader = New-DrawingSession
+            try {
+                $preview = $reader.Documents.OpenEx($Source, $readFlags)
+                $approved = Get-DrawingPage $preview $Page
+                $saved = $reader.Documents.OpenEx([string]$stage, $readFlags)
+                Assert-AppendedPage $reader $saved $approved $NewPage $before $stage
+            } finally { Close-DrawingSession $reader }
+            $null = Get-CheckedHash $Source $SourceSha256
+            $null = Get-CheckedHash $Destination $DestinationSha256
+        }
         [IO.File]::Move($stage, $Output)
         Write-Output $Output
     }

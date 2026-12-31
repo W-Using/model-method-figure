@@ -174,18 +174,123 @@ function Set-RevisionFontSize($Shape, [double]$FontPt) {
     Write-Verbose "Scaled $count character rows from a base of $base pt to $FontPt pt."
 }
 
-function New-PageRevision($Document, $SourcePage, [string]$NewPageName, $Recipe) {
+function Assert-NewPageName($Document, [string]$NewPageName) {
     if ([string]::IsNullOrWhiteSpace($NewPageName)) { throw 'Specify a new page name.' }
     Assert-English $NewPageName
     foreach ($page in $Document.Pages) {
         if ($page.Name -eq $NewPageName -or $page.NameU -eq $NewPageName) { throw "Page already exists: $NewPageName" }
     }
+}
+
+function Set-DrawingPageName($Sheet, $Title) {
+    $Sheet.Name = $Title
+    if ($Sheet.NameU -cne $Title) { $Sheet.NameU = $Title }
+    if ($Sheet.Name -cne $Title -or $Sheet.NameU -cne $Title) { throw 'Visio rejected the new page name.' }
+}
+
+function Get-CheckedHash($Path, $Expected) {
+    $actual = (Get-FileHash -LiteralPath $Path -Algorithm SHA256 -ErrorAction Stop).Hash
+    if ($Expected -and $Expected -ne $actual) { throw "File changed; review again before appending: $Path" }
+    return $actual
+}
+
+function Get-PageRoster($Document) {
+    foreach ($sheet in $Document.Pages) {
+        "$($sheet.ID):$($sheet.Name):$($sheet.NameU):$($sheet.Background):$($sheet.Shapes.Count):$($sheet.Connects.Count)"
+    }
+}
+
+function Get-PageLinks($Sheet) {
+    # Sheet IDs may be remapped across documents. Use page-local shape order.
+    foreach ($link in $Sheet.Connects) {
+        "$($link.FromSheet.Index):$($link.FromCell.Name):$($link.ToSheet.Index):$($link.ToCell.Name)"
+    }
+}
+
+function Assert-NativeShapes($Shapes) {
+    foreach ($shape in $Shapes) {
+        if ($shape.Type -eq 2) { Assert-NativeShapes $shape.Shapes }
+        elseif ($shape.Type -ne 3) { throw 'Append requires native Visio groups and shapes, not pictures, OLE objects or guides.' }
+    }
+}
+
+function Copy-PageSelection($Original, $Copy) {
+    $selection = $Original.CreateSelection(1, 0x400) # all top-level shapes, keep groups intact
+    if (!$selection.Count -or $selection.Count -ne $Original.Shapes.Count) { throw 'Expected a nonempty, selectable native drawing page.' }
+    $left = $bottom = $right = $top = 0.0
+    $selection.BoundingBox(1, [ref]$left, [ref]$bottom, [ref]$right, [ref]$top)
+    try {
+        # One native transfer retains cross-shape glue and never uses the system clipboard.
+        $null = $Copy.Drop($selection, (($left+$right)/2), (($bottom+$top)/2))
+    } catch [Runtime.InteropServices.COMException] {
+        # Visio returns 0x86DB089C (success without a single return object) for multi-drop.
+        if ($_.Exception.HResult -ne -2032465764 -or $selection.Count -lt 2) { throw }
+    }
+    if ($Copy.Shapes.Count -ne $selection.Count) { throw 'Visio did not transfer every shape.' }
+    # Drop centers the rendered selection, not the page, and can shift fixed routing rails.
+    $first = Get-Indexed $Original.Shapes 'Item' @(1)
+    $placed = Get-Indexed $Copy.Shapes 'Item' @(1)
+    $dx = (Get-Cell $first 'PinX').ResultIU - (Get-Cell $placed 'PinX').ResultIU
+    $dy = (Get-Cell $first 'PinY').ResultIU - (Get-Cell $placed 'PinY').ResultIU
+    if ($dx -or $dy) { $Copy.CreateSelection(1, 0x400).Move($dx,$dy) }
+}
+
+function Add-ApprovedPage($Document, $Original, $Title) {
+    Assert-NewPageName $Document $Title
+    if ($Original.Background -or $null -ne $Original.BackPage) { throw 'Append requires a self-contained foreground page without a background.' }
+    Assert-NativeShapes $Original.Shapes
+    $copy = $Document.Pages.Add()
+    Set-DrawingPageName $copy $Title
+    $copy.AutoSize = $false
+    foreach ($cell in 'PageScale','DrawingScale','PageWidth','PageHeight','PrintPageOrientation',
+             'OnPage','PagesX','PagesY','PageLeftMargin','PageRightMargin','PageTopMargin','PageBottomMargin','ShdwOffsetX','ShdwOffsetY') {
+        (Get-Cell $copy.PageSheet $cell).ResultIU = (Get-Cell $Original.PageSheet $cell).ResultIU
+    }
+    Copy-PageSelection $Original $copy
+}
+
+function Assert-AppendedPage($App, $Saved, $Original, $Title, $Before, $StagePath) {
+    $imported = Get-DrawingPage $saved $Title
+    $after = @(Get-PageRoster $saved)
+    if ($after.Count -ne $before.Count+1 -or $imported.Name -cne $Title -or $imported.NameU -cne $Title) {
+        throw 'Expected one new page with the requested name.'
+    }
+    $index = [int]$imported.Index - 1
+    if ($imported.Background -or $null -ne $imported.BackPage) { throw 'Expected an independent foreground page.' }
+    foreach ($sheet in $Saved.Pages) {
+        if (!$sheet.Background -and $sheet.Index -gt $imported.Index) { throw 'New page is not the last foreground tab.' }
+    }
+    for ($i=0; $i -lt $before.Count; $i++) {
+        if ($before[$i] -cne $after[$i + [int]($i -ge $index)]) { throw 'Existing page order or shape counts changed.' }
+    }
+    foreach ($cell in 'PageWidth','PageHeight') {
+        if ([Math]::Abs((Get-Cell $Original.PageSheet $cell).ResultIU - (Get-Cell $imported.PageSheet $cell).ResultIU) -gt 0.000001) {
+            throw "Imported page changed $cell."
+        }
+    }
+    if ($Original.Shapes.Count -ne $imported.Shapes.Count -or $Original.Connects.Count -ne $imported.Connects.Count -or
+        (($Original.Connects.Count -gt 0) -and (Compare-Object @(Get-PageLinks $Original) @(Get-PageLinks $imported) -CaseSensitive))) {
+        throw 'Native shapes or glued connections changed during import.'
+    }
+    Assert-NativeShapes $imported.Shapes
+    $App.ScreenUpdating = -1
+    $proof = $StagePath + '.png'
+    try {
+        $Dpi=180; $MarginPt=0
+        Export-DrawingPage $App $Original.Document $Original $proof
+        $approvedHash = Get-CheckedHash $proof
+        [IO.File]::Delete($proof)
+        Export-DrawingPage $App $saved $imported $proof
+        if ((Get-CheckedHash $proof) -ne $approvedHash) { throw 'Appended page render differs from the approved page. No output written.' }
+    } finally { if ([IO.File]::Exists($proof)) { [IO.File]::Delete($proof) } }
+}
+
+function New-PageRevision($Document, $SourcePage, [string]$NewPageName, $Recipe) {
+    Assert-NewPageName $Document $NewPageName
     $edits = Get-RevisionEdits $Recipe
     $revision = $SourcePage.Duplicate()
     if ($null -eq $revision -or $revision.ID -eq $SourcePage.ID) { throw 'Page duplication failed.' }
-    $revision.Name = $NewPageName
-    if ($revision.NameU -cne $NewPageName) { $revision.NameU = $NewPageName }
-    if ($revision.Name -cne $NewPageName -or $revision.NameU -cne $NewPageName) { throw 'Visio rejected the new page name.' }
+    Set-DrawingPageName $revision $NewPageName
     Write-Verbose "Copied page '$($SourcePage.Name)' to '$NewPageName'."
     if (!$edits.Count) { return ,$revision }
 
