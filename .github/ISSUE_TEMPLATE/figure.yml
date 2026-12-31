@@ -1,0 +1,41 @@
+# 用途：定位图元、计算语义和印刷布局问题。
+name: 反馈绘图效果
+description: 图已经生成，但计算、连线、图元、文字或排版不符合预期。
+title: "[绘图] "
+body:
+  - type: markdown
+    attributes:
+      value: 请只使用可公开的示例或合成图，不要上传未发表论文、私人模型、真实样本或完整原稿。
+  - type: input
+    id: location
+    attributes:
+      label: 版本、图纸与页名
+      placeholder: v1.1.0，shuffle.json，Split，底部逐通道卷积
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类型
+      options:
+        - 计算关系或维度
+        - 连线、端口或可编辑性
+        - 图元、配色、字距或布局
+        - 印刷、裁切或导出差异
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 你看到了什么？
+      description: 标出节点、箭头或区域。请说明在哪种输出格式中出现，可附脱敏局部图和复现步骤。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 应该怎样表示？
+      description: 描述正确的计算、维度或目标版式。涉及印刷时注明版宽和导出参数。
+    validations:
+      required: true

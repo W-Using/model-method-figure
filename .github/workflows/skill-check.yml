@@ -1,0 +1,32 @@
+# 用途：在 GitHub 托管的 Windows 环境检查 Skill 和绘图资源，不启动 Visio。
+name: Skill checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Skill validation
+    runs-on: windows-2025
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Agent Skills format
+        shell: powershell
+        run: |
+          python -I -m pip install --disable-pip-version-check "git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          skills-ref validate "$env:GITHUB_WORKSPACE"
+      - name: Check PowerShell syntax, resources, templates and drawing specs
+        shell: powershell
+        run: .\scripts\verify.ps1

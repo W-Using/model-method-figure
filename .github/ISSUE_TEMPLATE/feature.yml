@@ -1,0 +1,30 @@
+# 用途：收集图元、模板和使用流程的功能建议。
+name: 建议功能
+description: 描述要解决的绘图问题和怎样判断功能可用。
+title: "[建议] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: 先搜索已有建议。请只提供有权公开的例子，不要粘贴私人代码或论文材料。
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用场景和当前限制
+      description: 你想画什么？现有画法或命令在哪一步不够用？
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 希望得到的结果
+      description: 最好用一个合成输入、输出形式或操作示例说明。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 怎样验收？
+      description: 例如移动新增图元时应当保留哪些连接，哪些旧图纸不应变化。
+    validations:
+      required: true

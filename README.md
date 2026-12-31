@@ -2,7 +2,7 @@
 
 把论文方法、公式和模型代码画成可编辑的**英文模型图**。这是独立的 [Agent Skill](https://agentskills.io/specification)，可以画整网、子模块、训练与推理路径。助手负责读懂方法和安排布局；本地脚本按 JSON 图纸生成原生 Visio 图，不会自动把模型代码转换为图纸。
 
-**v1.1.0**　[下载正式版](https://github.com/W-Using/model-method-figure/releases/latest) · [全部版本](https://github.com/W-Using/model-method-figure/releases) · [更新记录](CHANGELOG.md) · [使用授权](LICENSE)
+**v1.1.0**　[下载正式版](https://github.com/W-Using/model-method-figure/releases/latest) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/W-Using/model-method-figure/issues/new/choose) · [贡献指南](https://github.com/W-Using/model-method-figure/blob/main/CONTRIBUTING.md) · [使用授权](LICENSE)
 
 没有额外要求时用 **Classic**：Times New Roman、白色分面、立体网络块与连续渐变的分格向量。两路默认蓝黄；三路融合用暖黄、杏橙、柔紫区分分支，蓝色表示相同的池化操作。看清中间量比增加模块数重要。处理定稿时保留原稿样式。只有明确要求换风格时才采用下面的参考流程。
 
@@ -12,7 +12,7 @@
 
 ## 三步开始
 
-1. **获取完整目录**。这是私有仓库，先登录获邀的 GitHub 账号。下载对应 Release 的 ZIP 和 `.zip.sha256` 附件，核对摘要后解压。不要只复制 `SKILL.md`，也不要把版本号留在技能文件夹名上。使用 Git 的用户可改用 `git clone https://github.com/W-Using/model-method-figure.git`。
+1. **获取完整目录**。无需登录或邀请。下载 [v1.1.0 安装包](https://github.com/W-Using/model-method-figure/releases/download/v1.1.0/model-method-figure-v1.1.0.zip) 和 [SHA-256 校验文件](https://github.com/W-Using/model-method-figure/releases/download/v1.1.0/model-method-figure-v1.1.0.zip.sha256)，核对摘要后解压。不要只复制 `SKILL.md`，也不要把版本号留在技能文件夹名上。使用 Git 的用户可改用 `git clone https://github.com/W-Using/model-method-figure.git`。
 2. **选择使用范围**。无需安装即可直接指定读取 [SKILL.md](SKILL.md)。需要自动发现时，把解压出的整个 `model-method-figure` 文件夹放入客户端已支持的技能目录。例如，项目级 Claude Code 使用 `.claude/skills/model-method-figure/SKILL.md`；支持 `.agents/skills` 的客户端使用 `.agents/skills/model-method-figure/SKILL.md`。二选一，不嵌套同名目录。重新加载技能或新开会话，请助手说明命中的技能名和版本。未命中就显式给出路径。
 3. **给出方法和交付要求**。例如：
 
@@ -214,5 +214,6 @@ Expand-Archive -LiteralPath $zip -DestinationPath .
 
 - 查看[版本变化](CHANGELOG.md)，先把自己改过的图纸和输出移到个人项目中。把旧技能目录整体备份到技能搜索路径之外，再放入新版，重新加载后运行校验。不要合并两版目录。需要回退时先保护当前文件，再换回完整旧目录并复验。卸载时只移出该技能目录，不用改系统设置。
 - 找不到技能：核对文件夹名及 `SKILL.md` 层级。没有 Visio：使用助手制作 SVG，不能把 SVG 改后缀当原生稿。提示输出已存在：换新名称。图形重叠：用 `Review` 初筛，再查看真实渲染并修改图纸；结构检查不能替代目视验收。
-- 反馈时说明技能版本、PowerShell 与 Visio 版本、失败命令和脱敏的最小复现。不要上传论文原文、真实样本、未授权参考图、令牌、用户目录或会话记录。更多信息见[构图规范](references/design.md)和[原生操作指南](references/visio.md)。
-- 获准用户可以安装和使用本技能、发表自己生成的图；未经授权不得转发技能包。具体边界见 [LICENSE](LICENSE)。
+- [报告 Bug、反馈绘图效果或建议功能](https://github.com/W-Using/model-method-figure/issues/new/choose)。请用内置示例或合成数据复现，不要上传未发表论文、真实样本、私有路径或凭据。操作细节见[构图规范](references/design.md)和[原生操作指南](references/visio.md)。
+- 想改代码、图元或说明？[Fork 项目](https://github.com/W-Using/model-method-figure/fork)，在自己的新分支提交修改后向 `main` 发起 [Pull Request](https://github.com/W-Using/model-method-figure/compare)。无需申请写权限。测试、绘图对比和作者署名见[贡献指南](https://github.com/W-Using/model-method-figure/blob/main/CONTRIBUTING.md)。
+- 你可以免费使用本技能并发表自己生成的图。请分享官方链接，不要另行分发技能包。旧版 ZIP 中的邀请说明已过时，公开发布包的授权见[当前许可](https://github.com/W-Using/model-method-figure/blob/main/LICENSE)。

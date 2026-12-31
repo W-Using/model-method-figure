@@ -1,0 +1,37 @@
+# 用途：收集可公开复现的安装、命令和导出故障。
+name: 报告 Bug
+description: 安装失败、命令报错、文件无法打开或导出异常。
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 这是公开页面。请用内置示例或合成数据，移除账号、路径和凭据，不要上传私人文档。
+  - type: input
+    id: environment
+    attributes:
+      label: 版本与环境
+      description: 说明 Skill 版本或提交、系统、PowerShell、Visio 或使用的助手。无关项可省略。
+      placeholder: v1.1.0，Windows 11，PowerShell 5.1，Visio 2021
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 最小复现步骤
+      description: 从哪个示例开始？运行哪条命令？按顺序列出操作。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果与脱敏报错
+      description: 保留错误原文的关键行，不必上传完整日志。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
